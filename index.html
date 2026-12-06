@@ -1,0 +1,88 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deriv Smart Trading Bot</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap">
+<header>
+<h1>Deriv Smart Trading Bot</h1>
+<p>Capital protection first · Demo / paper mode</p>
+</header>
+
+<section class="panel warning">
+<strong>Safety:</strong> This prototype scans prices and paper-tests signals. It does not place real trades. Trading can lose money; no strategy guarantees profit.
+</section>
+
+<section class="panel">
+<h2>Connect / Setup</h2>
+<p>Sign in securely through Deriv OAuth when the callback function is deployed.</p>
+<label>Deriv App ID
+<input id="appId" value="359S3IqXbcj1gV0mJrY9G">
+</label>
+<label>Redirect URL
+<input id="redirect" value="https://classy-sprinkles-e35d13.netlify.app">
+</label>
+<button id="login">Connect Deriv (OAuth)</button>
+<p id="authStatus">Not connected</p>
+</section>
+
+<section class="panel">
+<h2>Market scanner</h2>
+<label>Market
+<select id="symbol">
+<option value="R_10">Volatility 10 Index</option>
+<option value="R_25">Volatility 25 Index</option>
+<option value="R_50">Volatility 50 Index</option>
+<option value="R_75">Volatility 75 Index</option>
+<option value="R_100">Volatility 100 Index</option>
+</select>
+</label>
+<button id="scan">Start public price scan</button>
+<button id="stop" class="secondary">Stop scan</button>
+<p id="marketStatus">Scanner stopped</p>
+<div class="stats">
+<div><small>Latest price</small><b id="price">—</b></div>
+<div><small>Trend</small><b id="trend">Waiting</b></div>
+<div><small>Signal</small><b id="signal">No signal</b></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>Capital protection settings</h2>
+<label>Paper/demo starting balance ($)
+<input type="number" id="balance" min="1" value="10">
+</label>
+<label>Max paper loss per day ($)
+<input type="number" id="dailyLimit" min="0.1" step="0.1" value="1">
+</label>
+<label>Stake per paper trade ($)
+<input type="number" id="stake" min="0.35" step="0.01" value="0.35">
+</label>
+<label>Stop after consecutive losses
+<input type="number" id="lossesLimit" min="1" value="3">
+</label>
+<button id="paper">Enable paper trading</button>
+<button id="halt" class="danger">Emergency stop</button>
+<p id="riskStatus">Paper trading disabled</p>
+<p id="pnl">Paper P/L: $0.00</p>
+</section>
+
+<section class="panel">
+<h2>Trade log</h2>
+<ul id="log">
+<li>Bot loaded. No trades are being placed.</li>
+</ul>
+</section>
+
+<footer>
+Prototype only. Keep live trading disabled until API flow and strategy are tested thoroughly.
+</footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

@@ -207,9 +207,12 @@ document.addEventListener("DOMContentLoaded", () => {
       button.addEventListener("click", connectDeriv);
     }
 
-    if (text.includes("start scan")) {
-      button.addEventListener("click", startScan);
-    }
+    if (
+  text.includes("start public price scan") ||
+  text.includes("start scan")
+) {
+  button.addEventListener("click", startScan);
+}
 
     if (text.includes("emergency stop") || text.includes("stop bot")) {
       button.addEventListener("click", stopBot);

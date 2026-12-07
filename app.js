@@ -82,7 +82,7 @@ async function connectDeriv() {
   }
 }
 
-function analyze() {
+function startScan() {
   stopped = false;
   prices = [];
 
@@ -123,7 +123,6 @@ function analyze() {
       }));
 
       showStatus("Scanning Volatility 100 Index...");
-    }
 
     if (data.msg_type === "tick" && data.tick) {
       lastPrice = Number(data.tick.quote);

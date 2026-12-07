@@ -117,7 +117,7 @@ function analyze() {
 
     if (data.msg_type === "active_symbols") {
       marketSocket.send(JSON.stringify({
-        ticks: "1HZ100V",
+        ticks: "R_10",
         subscribe: 1,
         req_id: 2
       }));

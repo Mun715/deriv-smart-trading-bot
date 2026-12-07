@@ -1,4 +1,4 @@
-
+// Cloudflare deployment test
 const AUTH_FUNCTION = "https://late-snow-3fee.mchikomo715.workers.dev";
 const PUBLIC_WS = "wss://api.derivws.com/trading/v1/options/ws/public";
 

@@ -1,5 +1,5 @@
 
-const AUTH_FUNCTION = "/.netlify/functions/deriv-otp";
+const AUTH_FUNCTION = "https://late-snow-3fee.mchikomo715.workers.dev";
 const PUBLIC_WS = "wss://api.derivws.com/trading/v1/options/ws/public";
 
 let authSocket = null;

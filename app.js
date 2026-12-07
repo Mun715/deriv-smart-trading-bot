@@ -82,7 +82,7 @@ async function connectDeriv() {
   }
 }
 
-function startScan() {
+function analyze() {
   stopped = false;
   prices = [];
 

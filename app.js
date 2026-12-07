@@ -9,8 +9,12 @@ let prices = [];
 let lastPrice = null;
 
 function showStatus(message) {
-  const el = document.getElementById("status");
-  if (el) el.textContent = message;
+  const authEl = document.getElementById("authStatus");
+  const marketEl = document.getElementById("marketStatus");
+
+  if (authEl) authEl.textContent = message;
+  if (marketEl) marketEl.textContent = message;
+
   console.log(message);
 }
 

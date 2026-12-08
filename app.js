@@ -58,7 +58,7 @@ if (result.account_type !== "demo") {
   return;
 }
     
-if (!socketUrl.includes("/demo")) {
+if (!socketUrl.startsWith("wss://api.derivws.com/trading/v1/options/ws/demo?otp=")) {
   showStatus("STOP: Demo connection URL not verified.");
   return;
 }

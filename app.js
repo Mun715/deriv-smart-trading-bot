@@ -1,4 +1,6 @@
 
+const PUBLIC_WS = "wss://api.derivws.com/trading/v1/options/ws/public";
+
 let authSocket = null;
 let marketSocket = null;
 let stopped = true;

@@ -196,7 +196,6 @@ function startScan() {
   };
 }
 
-// Analyze recent public prices only
 function analyze() {
   if (prices.length < 8) {
     showSignal("SCANNING");

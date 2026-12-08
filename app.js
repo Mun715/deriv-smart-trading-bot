@@ -53,7 +53,10 @@ async function connectDeriv() {
       showStatus("Connection failed: " + (result.error || "No connection URL received"));
       return;
     }
-
+if (result.account_type !== "demo") {
+  showStatus("STOP: Demo account not confirmed.");
+  return;
+}
     showStatus("Demo account found. Connecting...");
 
     if (authSocket) {

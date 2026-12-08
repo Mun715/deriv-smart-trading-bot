@@ -1,6 +1,6 @@
 
 const PUBLIC_WS = "wss://api.derivws.com/trading/v1/options/ws/public";
-
+const AUTH_FUNCTION = "https://late-snow-3fee.mchikomo715.workers.dev";
 let authSocket = null;
 let marketSocket = null;
 let stopped = true;

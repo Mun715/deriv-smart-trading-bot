@@ -1,7 +1,4 @@
 
-const AUTH_FUNCTION = "https://late-snow-3fee.mchikomo715.workers.dev";
-const PUBLIC_WS = "wss://api.derivws.com/trading/v1/options/ws/public";
-
 let authSocket = null;
 let marketSocket = null;
 let stopped = true;
@@ -255,9 +252,3 @@ document.addEventListener("DOMContentLoaded", () => {
       text.includes("stop scan")
     ) {
       button.addEventListener("click", stopBot);
-    }
-  });
-
-  showStatus("Bot ready. Connect your demo account or start scanning.");
-});
-

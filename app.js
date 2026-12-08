@@ -57,6 +57,12 @@ if (result.account_type !== "demo") {
   showStatus("STOP: Demo account not confirmed.");
   return;
 }
+    
+if (!socketUrl.includes("/demo")) {
+  showStatus("STOP: Demo connection URL not verified.");
+  return;
+}
+    
     showStatus("Demo account found. Connecting...");
 
     if (authSocket) {

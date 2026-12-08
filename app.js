@@ -252,3 +252,6 @@ document.addEventListener("DOMContentLoaded", () => {
       text.includes("stop scan")
     ) {
       button.addEventListener("click", stopBot);
+    }
+  });
+});

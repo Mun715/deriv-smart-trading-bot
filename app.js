@@ -294,6 +294,61 @@ function stopBot() {
   showSignal("STOPPED");
   showStatus("Scanner stopped. Demo connection remains separate.");
 }
+// Paper trading engine state
+let paperTrading = false;
+let paperBalance = 0;
+let paperDailyLoss = 0;
+let paperConsecutiveLosses = 0;
+let paperTradesToday = 0;
+let paperOpenTrade = null;
+let paperTicksHeld = 0;
+let paperEmergencyStop = false;
+let protectionSettings = null;
+function emergencyStopPaperTrading() {
+  paperTrading = false;
+  paperOpenTrade = null;
+  paperTicksHeld = 0;
+  paperEmergencyStop = true;
+
+  const riskStatus = document.getElementById("riskStatus");
+  if (riskStatus) {
+    riskStatus.textContent = "EMERGENCY STOP: Paper trading disabled.";
+  }
+
+  stopBot();
+}
+function startPaperTrading() {
+  const riskStatus = document.getElementById("riskStatus");
+
+  if (paperEmergencyStop) {
+    riskStatus.textContent = "STOPPED: Emergency stop is ON.";
+    return;
+  }
+
+  if (!protectionSettings) {
+    riskStatus.textContent = "STOPPED: Protection settings not loaded.";
+    return;
+  }
+
+  const balance = Number(document.getElementById("balance").value);
+
+  if (!Number.isFinite(balance) || balance <= 0) {
+    riskStatus.textContent = "Enter a valid starting balance.";
+    return;
+  }
+
+  paperBalance = balance;
+  paperDailyLoss = 0;
+  paperConsecutiveLosses = 0;
+  paperTradesToday = 0;
+  paperOpenTrade = null;
+  paperTicksHeld = 0;
+  paperTrading = true;
+
+  document.getElementById("pnl").textContent = "Paper P/L: $0.00";
+  riskStatus.textContent = "Paper trading enabled. Simulation only.";
+}
+
 async function loadProtectionSettings() {
   const statusEl = document.getElementById("protectionStatus");
 
@@ -312,7 +367,12 @@ async function loadProtectionSettings() {
     }
 
     const p = result.protection;
+    
+protectionSettings = p;
 
+paperEmergencyStop = Number(p.emergency_stop) === 1;
+
+if (paperEmergencyStop) paperTrading = false;
     statusEl.innerHTML =
       "Risk per trade: " + p.max_risk_pct + "%<br>" +
       "Daily loss limit: " + p.max_daily_loss_pct + "%<br>" +
@@ -371,6 +431,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const scanButton = document.getElementById("scan");
   const stopButton = document.getElementById("stop");
   const emergencyButton = document.getElementById("halt");
+  const paperButton = document.getElementById("paper");
 
   if (connectButton) {
     connectButton.addEventListener("click", connectDeriv);
@@ -385,8 +446,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   if (emergencyButton) {
-    emergencyButton.addEventListener("click", stopBot);
+    emergencyButton.addEventListener("click", emergencyStopPaperTrading);
   }
+  if (paperButton) {
+  paperButton.addEventListener("click", startPaperTrading);
+}
 
   loadProtectionSettings().then(testCapitalProtection);
 });

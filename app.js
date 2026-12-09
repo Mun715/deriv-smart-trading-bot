@@ -294,7 +294,37 @@ function stopBot() {
   showSignal("STOPPED");
   showStatus("Scanner stopped. Demo connection remains separate.");
 }
+async function loadProtectionSettings() {
+  const statusEl = document.getElementById("protectionStatus");
 
+  if (!statusEl) return;
+
+  try {
+    const response = await fetch(
+      AUTH_FUNCTION + "?action=protection",
+      { method: "POST" }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error("Could not load protection settings.");
+    }
+
+    const p = result.protection;
+
+    statusEl.innerHTML =
+      "Risk per trade: " + p.max_risk_pct + "%<br>" +
+      "Daily loss limit: " + p.max_daily_loss_pct + "%<br>" +
+      "Consecutive loss limit: " + p.max_consecutive_losses + "<br>" +
+      "Daily trade limit: " + p.max_trades_per_day + "<br>" +
+      "Emergency stop: " +
+      (p.emergency_stop ? "ON" : "OFF");
+
+  } catch (error) {
+    statusEl.textContent = "Could not load protection settings.";
+  }
+}
 // Attach button actions after page loads
 document.addEventListener("DOMContentLoaded", () => {
   const buttons = document.querySelectorAll("button");
@@ -321,4 +351,7 @@ document.addEventListener("DOMContentLoaded", () => {
       button.addEventListener("click", stopBot);
     }
   });
+
+  loadProtectionSettings();
 });
+

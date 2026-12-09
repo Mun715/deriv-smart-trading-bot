@@ -196,31 +196,56 @@ function startScan() {
   };
 }
 
+
 function analyze() {
-  if (prices.length < 8) {
+  if (prices.length < 12) {
     showSignal("SCANNING");
     return;
   }
 
-  const recent = prices.slice(-8);
-
-  const rising = recent[7] > recent[0];
-  const falling = recent[7] < recent[0];
+  const recent = prices.slice(-12);
 
   let ups = 0;
   let downs = 0;
+  let totalMovement = 0;
 
   for (let i = 1; i < recent.length; i++) {
-    if (recent[i] > recent[i - 1]) ups++;
-    if (recent[i] < recent[i - 1]) downs++;
+    const change = recent[i] - recent[i - 1];
+
+    if (change > 0) ups++;
+    if (change < 0) downs++;
+
+    totalMovement += Math.abs(change);
   }
 
-  if (rising && ups >= 5) {
-    showSignal("UP");
-  } else if (falling && downs >= 5) {
-    showSignal("DOWN");
-  } else {
-    showSignal("WAIT");
+  const netMovement = recent[11] - recent[0];
+
+  const strength = totalMovement === 0
+    ? 0
+    : Math.abs(netMovement) / totalMovement;
+
+  let signal = "WAIT";
+  let strengthText = "Weak";
+
+  if (strength >= 0.7) {
+    strengthText = "Strong";
+  } else if (strength >= 0.4) {
+    strengthText = "Moderate";
+  }
+
+  if (ups >= 8 && netMovement > 0 && strength >= 0.35) {
+    signal = "UP";
+  } else if (downs >= 8 && netMovement < 0 && strength >= 0.35) {
+    signal = "DOWN";
+  }
+
+  showSignal(signal);
+
+  const strengthEl = document.getElementById("strength");
+  if (strengthEl) {
+    strengthEl.textContent = signal === "SCANNING"
+      ? "Gathering data"
+      : strengthText;
   }
 }
 

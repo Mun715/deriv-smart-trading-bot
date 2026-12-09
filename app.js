@@ -250,6 +250,37 @@ function analyze() {
   recordSignalHistory(signal, strengthText);
 }
 
+function recordSignalHistory(signal, strengthText) {
+  const historyEl = document.getElementById("signalHistory");
+
+  if (!historyEl) return;
+
+  const entry = signal + " — " + strengthText;
+
+  if (
+    historyEl.firstElementChild &&
+    historyEl.firstElementChild.textContent === entry
+  ) {
+    return;
+  }
+
+  if (
+    historyEl.children.length === 1 &&
+    historyEl.firstElementChild.textContent === "No signals recorded yet"
+  ) {
+    historyEl.innerHTML = "";
+  }
+
+  const item = document.createElement("li");
+  item.textContent = entry;
+
+  historyEl.prepend(item);
+
+  while (historyEl.children.length > 10) {
+    historyEl.removeChild(historyEl.lastElementChild);
+  }
+}
+
 // Stop scanner only; no trades are placed
 function stopBot() {
   stopped = true;

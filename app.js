@@ -247,6 +247,7 @@ function analyze() {
       ? "Gathering data"
       : strengthText;
   }
+  recordSignalHistory(signal, strengthText);
 }
 
 // Stop scanner only; no trades are placed

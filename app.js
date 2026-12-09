@@ -325,6 +325,7 @@ async function loadProtectionSettings() {
     statusEl.textContent = "Could not load protection settings.";
   }
 }
+
 async function testCapitalProtection() {
   const statusEl = document.getElementById("protectionStatus");
 
@@ -340,7 +341,9 @@ async function testCapitalProtection() {
     const checks = result.checks;
 
     if (!response.ok || !checks) {
-    
+      statusEl.textContent += " | Safety tests not verified.";
+      return;
+    }
 
     const passed = [
       checks.emergencyStop?.reasons?.includes("Emergency stop is ON."),
@@ -351,7 +354,7 @@ async function testCapitalProtection() {
     ];
 
     statusEl.textContent +=
-            " | Emergency stop: " + (passed[0] ? "PASSED" : "FAILED") +
+      " | Emergency stop: " + (passed[0] ? "PASSED" : "FAILED") +
       " | Daily loss: " + (passed[1] ? "PASSED" : "FAILED") +
       " | Consecutive losses: " + (passed[2] ? "PASSED" : "FAILED") +
       " | Daily trades: " + (passed[3] ? "PASSED" : "FAILED") +
@@ -361,6 +364,7 @@ async function testCapitalProtection() {
     statusEl.textContent += " | Safety tests could not run.";
   }
 }
+
 // Attach button actions after page loads
 document.addEventListener("DOMContentLoaded", () => {
   const buttons = document.querySelectorAll("button");

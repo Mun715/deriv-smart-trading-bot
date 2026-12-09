@@ -337,18 +337,28 @@ async function testCapitalProtection() {
     );
 
     const result = await response.json();
+    const checks = result.checks;
 
-    const passed =
-      response.ok &&
-      result.safety_result?.allowed === false &&
-      result.safety_result?.reasons?.includes("Emergency stop is ON.");
+    if (!response.ok || !checks) {
+      statusEl.textContent += " | Safety tests not verified.";
+      return;
+    }
 
-    statusEl.textContent += passed
-      ? " | Emergency stop test: PASSED"
-      : " | Emergency stop test: NOT VERIFIED";
+    const passed = [
+      checks.dailyLoss?.reasons?.includes("Daily loss limit reached."),
+      checks.consecutiveLosses?.reasons?.includes("Consecutive loss limit reached."),
+      checks.dailyTrades?.reasons?.includes("Daily trade limit reached."),
+      checks.excessiveRisk?.reasons?.includes("Proposed trade risk exceeds the permitted limit.")
+    ];
+
+    statusEl.textContent +=
+      " | Daily loss: " + (passed[0] ? "PASSED" : "FAILED") +
+      " | Consecutive losses: " + (passed[1] ? "PASSED" : "FAILED") +
+      " | Daily trades: " + (passed[2] ? "PASSED" : "FAILED") +
+      " | Risk limit: " + (passed[3] ? "PASSED" : "FAILED");
 
   } catch (error) {
-    statusEl.textContent += " | Safety test could not run.";
+    statusEl.textContent += " | Safety tests could not run.";
   }
 }
 // Attach button actions after page loads

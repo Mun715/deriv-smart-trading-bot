@@ -367,30 +367,26 @@ async function testCapitalProtection() {
 
 // Attach button actions after page loads
 document.addEventListener("DOMContentLoaded", () => {
-  const buttons = document.querySelectorAll("button");
+  const connectButton = document.getElementById("login");
+  const scanButton = document.getElementById("scan");
+  const stopButton = document.getElementById("stop");
+  const emergencyButton = document.getElementById("halt");
 
-  buttons.forEach(button => {
-    const text = button.textContent.trim().toLowerCase();
+  if (connectButton) {
+    connectButton.addEventListener("click", connectDeriv);
+  }
 
-    if (text.includes("connect deriv")) {
-      button.addEventListener("click", connectDeriv);
-    }
+  if (scanButton) {
+    scanButton.addEventListener("click", startScan);
+  }
 
-    if (
-      text.includes("start public price scan") ||
-      text.includes("start scan")
-    ) {
-      button.addEventListener("click", startScan);
-    }
+  if (stopButton) {
+    stopButton.addEventListener("click", stopBot);
+  }
 
-    if (
-      text.includes("emergency stop") ||
-      text.includes("stop bot") ||
-      text.includes("stop scan")
-    ) {
-      button.addEventListener("click", stopBot);
-    }
-  });
+  if (emergencyButton) {
+    emergencyButton.addEventListener("click", stopBot);
+  }
 
   loadProtectionSettings().then(testCapitalProtection);
 });

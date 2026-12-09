@@ -340,11 +340,10 @@ async function testCapitalProtection() {
     const checks = result.checks;
 
     if (!response.ok || !checks) {
-      statusEl.textContent += " | Safety tests not verified.";
-      return;
-    }
+    
 
     const passed = [
+      checks.emergencyStop?.reasons?.includes("Emergency stop is ON."),
       checks.dailyLoss?.reasons?.includes("Daily loss limit reached."),
       checks.consecutiveLosses?.reasons?.includes("Consecutive loss limit reached."),
       checks.dailyTrades?.reasons?.includes("Daily trade limit reached."),
@@ -352,10 +351,11 @@ async function testCapitalProtection() {
     ];
 
     statusEl.textContent +=
-      " | Daily loss: " + (passed[0] ? "PASSED" : "FAILED") +
-      " | Consecutive losses: " + (passed[1] ? "PASSED" : "FAILED") +
-      " | Daily trades: " + (passed[2] ? "PASSED" : "FAILED") +
-      " | Risk limit: " + (passed[3] ? "PASSED" : "FAILED");
+            " | Emergency stop: " + (passed[0] ? "PASSED" : "FAILED") +
+      " | Daily loss: " + (passed[1] ? "PASSED" : "FAILED") +
+      " | Consecutive losses: " + (passed[2] ? "PASSED" : "FAILED") +
+      " | Daily trades: " + (passed[3] ? "PASSED" : "FAILED") +
+      " | Risk limit: " + (passed[4] ? "PASSED" : "FAILED");
 
   } catch (error) {
     statusEl.textContent += " | Safety tests could not run.";

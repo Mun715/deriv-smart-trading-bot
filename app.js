@@ -325,6 +325,32 @@ async function loadProtectionSettings() {
     statusEl.textContent = "Could not load protection settings.";
   }
 }
+async function testCapitalProtection() {
+  const statusEl = document.getElementById("protectionStatus");
+
+  if (!statusEl) return;
+
+  try {
+    const response = await fetch(
+      AUTH_FUNCTION + "?action=test-safety",
+      { method: "POST" }
+    );
+
+    const result = await response.json();
+
+    const passed =
+      response.ok &&
+      result.safety_result?.allowed === false &&
+      result.safety_result?.reasons?.includes("Emergency stop is ON.");
+
+    statusEl.textContent += passed
+      ? " | Emergency stop test: PASSED"
+      : " | Emergency stop test: NOT VERIFIED";
+
+  } catch (error) {
+    statusEl.textContent += " | Safety test could not run.";
+  }
+}
 // Attach button actions after page loads
 document.addEventListener("DOMContentLoaded", () => {
   const buttons = document.querySelectorAll("button");
@@ -352,6 +378,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  loadProtectionSettings();
+  loadProtectionSettings().then(testCapitalProtection);
 });
 

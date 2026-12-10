@@ -287,6 +287,9 @@ function recordSignalHistory(signal, strengthText) {
 // Stop scanner only; no trades are placed
 function stopBot() {
   stopped = true;
+  paperTrading = false;
+paperOpenTrade = null;
+paperTicksHeld = 0;
 
   if (marketSocket) {
     marketSocket.onclose = null;
@@ -310,6 +313,7 @@ let paperEmergencyStop = false;
 let protectionSettings = null;
 function emergencyStopPaperTrading() {
   paperTrading = false;
+  
   paperOpenTrade = null;
   paperTicksHeld = 0;
   paperEmergencyStop = true;
@@ -329,11 +333,24 @@ function checkPaperTradeSafety(stake) {
   if (!protectionSettings) {
     return "Protection settings are not loaded.";
   }
+  const limits = [
+  Number(protectionSettings.max_risk_pct),
+  Number(protectionSettings.max_daily_loss_pct),
+  Number(protectionSettings.max_consecutive_losses),
+  Number(protectionSettings.max_trades_per_day)
+];
+
+if (limits.some(value => !Number.isFinite(value) || value <= 0)) {
+  return "Protection settings are invalid.";
+}
 
   if (!Number.isFinite(stake) || stake <= 0) {
     return "Invalid simulated stake.";
   }
-
+if (paperBalance <= 0) {
+  return "Paper balance is exhausted.";
+}
+  
   const maxRisk =
     paperBalance * Number(protectionSettings.max_risk_pct) / 100;
 
@@ -345,7 +362,7 @@ function checkPaperTradeSafety(stake) {
     paperStartingBalance *
     Number(protectionSettings.max_daily_loss_pct) / 100;
 
-  if (paperDailyLoss >= maxDailyLoss) {
+  if (paperDailyLoss + stake > maxDailyLoss) {
     return "Daily loss limit reached.";
   }
 
@@ -422,11 +439,19 @@ function updatePaperTrade(price) {
     "Paper P/L: $" +
     (paperBalance - paperStartingBalance).toFixed(2);
 
+  paperOpenTrade = null;
+paperTicksHeld = 0;
+
+const safetyError = checkPaperTradeSafety(stake);
+
+if (safetyError) {
+  paperTrading = false;
+  document.getElementById("riskStatus").textContent =
+    "Paper trading stopped: " + safetyError;
+} else {
   document.getElementById("riskStatus").textContent =
     won ? "Paper trade won." : "Paper trade lost.";
-
-  paperOpenTrade = null;
-  paperTicksHeld = 0;
+}
 }
 function startPaperTrading() {
   const riskStatus = document.getElementById("riskStatus");
@@ -440,6 +465,11 @@ function startPaperTrading() {
     riskStatus.textContent = "STOPPED: Protection settings not loaded.";
     return;
   }
+  if (paperStartingBalance > 0) {
+  riskStatus.textContent =
+    "A paper session has already started. Do not restart it.";
+  return;
+}
 
   const balance = Number(document.getElementById("balance").value);
 
@@ -479,7 +509,11 @@ async function loadProtectionSettings() {
     }
 
     const p = result.protection;
-    
+
+if (!p || typeof p !== "object") {
+  throw new Error("Invalid protection settings.");
+}
+
 protectionSettings = p;
 
 paperEmergencyStop = Number(p.emergency_stop) === 1;
@@ -560,9 +594,10 @@ document.addEventListener("DOMContentLoaded", () => {
   if (emergencyButton) {
     emergencyButton.addEventListener("click", emergencyStopPaperTrading);
   }
+  
   if (paperButton) {
-  paperButton.addEventListener("click", startPaperTrading);
-}
+    paperButton.addEventListener("click", startPaperTrading);
+  }
 
   loadProtectionSettings().then(testCapitalProtection);
 });

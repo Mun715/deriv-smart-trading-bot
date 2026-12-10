@@ -159,10 +159,11 @@ function startScan() {
     }
 
     if (data.msg_type === "active_symbols") {
-      showStatus("Symbols received. Starting Volatility 10 scan...");
+      const selectedSymbol = document.getElementById("symbol").value;
+showStatus("Symbols received. Starting " + selectedSymbol + " scan...");
 
       marketSocket.send(JSON.stringify({
-        ticks: "R_10",
+        ticks: selectedSymbol,
         subscribe: 1,
         req_id: 2
       }));

@@ -311,6 +311,61 @@ let paperOpenTrade = null;
 let paperTicksHeld = 0;
 let paperEmergencyStop = false;
 let protectionSettings = null;
+function savePaperState() {
+  const state = {
+    balance: paperBalance,
+    startingBalance: paperStartingBalance,
+    dailyLoss: paperDailyLoss,
+    consecutiveLosses: paperConsecutiveLosses,
+    tradesToday: paperTradesToday,
+    date: new Date().toLocaleDateString()
+  };
+
+  localStorage.setItem("paperTradingState", JSON.stringify(state));
+}
+
+function loadPaperState() {
+  try {
+    const saved = localStorage.getItem("paperTradingState");
+
+    if (!saved) return;
+
+    const state = JSON.parse(saved);
+
+    if (
+      !Number.isFinite(state.balance) ||
+      !Number.isFinite(state.startingBalance) ||
+      !Number.isFinite(state.dailyLoss) ||
+      !Number.isFinite(state.consecutiveLosses) ||
+      !Number.isFinite(state.tradesToday)
+    ) {
+      return;
+    }
+
+    paperBalance = state.balance;
+    paperStartingBalance = state.startingBalance;
+    paperDailyLoss = state.dailyLoss;
+    paperConsecutiveLosses = state.consecutiveLosses;
+    paperTradesToday = state.tradesToday;
+
+    if (state.date !== new Date().toLocaleDateString()) {
+  paperDailyLoss = 0;
+  paperTradesToday = 0;
+  savePaperState();
+}
+
+    paperTrading = false;
+    paperOpenTrade = null;
+    paperTicksHeld = 0;
+
+    document.getElementById("pnl").textContent =
+      "Paper P/L: $" +
+      (paperBalance - paperStartingBalance).toFixed(2);
+
+  } catch (error) {
+    console.error("Could not restore paper trading state.");
+  }
+}
 function emergencyStopPaperTrading() {
   paperTrading = false;
   
@@ -407,6 +462,8 @@ function openPaperTrade(signal, price) {
   paperTicksHeld = 0;
   paperTradesToday++;
 
+  savePaperState();
+
   document.getElementById("riskStatus").textContent =
     "Simulated " + signal + " trade opened.";
 }
@@ -441,6 +498,7 @@ function updatePaperTrade(price) {
 
   paperOpenTrade = null;
 paperTicksHeld = 0;
+  savePaperState();
 
 const safetyError = checkPaperTradeSafety(stake);
 
@@ -486,6 +544,8 @@ function startPaperTrading() {
   paperOpenTrade = null;
   paperTicksHeld = 0;
   paperTrading = true;
+
+  savePaperState();
 
   document.getElementById("pnl").textContent = "Paper P/L: $0.00";
   riskStatus.textContent = "Paper trading enabled. Simulation only.";
@@ -598,6 +658,8 @@ document.addEventListener("DOMContentLoaded", () => {
   if (paperButton) {
     paperButton.addEventListener("click", startPaperTrading);
   }
+
+  loadPaperState();
 
   loadProtectionSettings().then(testCapitalProtection);
 });

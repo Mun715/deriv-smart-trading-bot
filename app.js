@@ -240,6 +240,12 @@ if (confirmationStatusEl) {
   const strength = totalMovement === 0
     ? 0
     : Math.abs(netMovement) / totalMovement;
+    const sidewaysMarket = strength < 0.25;
+  const marketStatus = sidewaysMarket ? "SIDEWAYS" : "MOVING";
+  const marketStatusEl = document.getElementById("marketStatusFilter");
+  if (marketStatusEl) {
+  marketStatusEl.textContent = marketStatus;
+}
 
   let signal = "WAIT";
   let strengthText = "Weak";
@@ -250,9 +256,9 @@ if (confirmationStatusEl) {
     strengthText = "Moderate";
   }
 
-  if (ups >= 8 && netMovement > 0 && strength >= 0.50) {
+  if (!sidewaysMarket && ups >= 8 && netMovement > 0 && strength >= 0.50) {
     signal = "UP";
-  } else if (downs >= 8 && netMovement < 0 && strength >= 0.50) {
+  } else if (!sidewaysMarket && downs >= 8 && netMovement < 0 && strength >= 0.50) {
     signal = "DOWN";
   }
 

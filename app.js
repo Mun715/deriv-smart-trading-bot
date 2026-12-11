@@ -212,6 +212,10 @@ function analyze() {
   confirmationCount = 0;
     const confirmationEl = document.getElementById("confirmation");
 if (confirmationEl) confirmationEl.textContent = "0/3";
+    const confirmationStatusEl = document.getElementById("confirmationStatus");
+if (confirmationStatusEl) {
+  confirmationStatusEl.textContent = "Waiting for confirmation";
+}
   showSignal("SCANNING");
   return;
 }
@@ -265,6 +269,12 @@ if (confirmationEl) confirmationEl.textContent = "0/3";
 const confirmationEl = document.getElementById("confirmation");
 if (confirmationEl) {
   confirmationEl.textContent = confirmationCount + "/3";
+}
+  const confirmationStatusEl = document.getElementById("confirmationStatus");
+
+if (confirmationStatusEl) {
+  confirmationStatusEl.textContent =
+    confirmationCount >= 3 ? "SIGNAL CONFIRMED" : "Waiting for confirmation";
 }
 showSignal(signal);
 if (signal === "UP" || signal === "DOWN") {

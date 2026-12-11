@@ -203,12 +203,16 @@ showStatus("Symbols received. Starting " + selectedSymbol + " scan...");
   };
 }
 
+let pendingSignal = "WAIT";
+let confirmationCount = 0;
 
 function analyze() {
   if (prices.length < 12) {
-    showSignal("SCANNING");
-    return;
-  }
+  pendingSignal = "WAIT";
+  confirmationCount = 0;
+  showSignal("SCANNING");
+  return;
+}
 
   const recent = prices.slice(-12);
 
@@ -246,7 +250,18 @@ function analyze() {
     signal = "DOWN";
   }
 
-  showSignal(signal);
+  if (signal === pendingSignal && signal !== "WAIT") {
+  confirmationCount++;
+} else {
+  pendingSignal = signal;
+  confirmationCount = signal === "WAIT" ? 0 : 1;
+}
+
+if (signal !== "WAIT" && confirmationCount < 3) {
+  signal = "WAIT";
+}
+
+showSignal(signal);
 if (signal === "UP" || signal === "DOWN") {
   openPaperTrade(signal, lastPrice);
 }

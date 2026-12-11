@@ -210,6 +210,8 @@ function analyze() {
   if (prices.length < 12) {
   pendingSignal = "WAIT";
   confirmationCount = 0;
+    const confirmationEl = document.getElementById("confirmation");
+if (confirmationEl) confirmationEl.textContent = "0/3";
   showSignal("SCANNING");
   return;
 }
@@ -251,16 +253,19 @@ function analyze() {
   }
 
   if (signal === pendingSignal && signal !== "WAIT") {
-  confirmationCount++;
+  confirmationCount = Math.min(confirmationCount + 1, 3);
 } else {
   pendingSignal = signal;
   confirmationCount = signal === "WAIT" ? 0 : 1;
 }
 
-if (signal !== "WAIT" && confirmationCount < 3) {
+  if (signal !== "WAIT" && confirmationCount < 3) {
   signal = "WAIT";
 }
-
+const confirmationEl = document.getElementById("confirmation");
+if (confirmationEl) {
+  confirmationEl.textContent = confirmationCount + "/3";
+}
 showSignal(signal);
 if (signal === "UP" || signal === "DOWN") {
   openPaperTrade(signal, lastPrice);

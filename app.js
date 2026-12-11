@@ -639,6 +639,19 @@ document.addEventListener("DOMContentLoaded", () => {
   const stopButton = document.getElementById("stop");
   const emergencyButton = document.getElementById("halt");
   const paperButton = document.getElementById("paper");
+  const symbolSelect = document.getElementById("symbol");
+const selectedMarket = document.getElementById("selectedMarket");
+
+if (symbolSelect && selectedMarket) {
+  const updateMarketLabel = () => {
+    selectedMarket.textContent =
+      "Selected market: " +
+      symbolSelect.options[symbolSelect.selectedIndex].text;
+  };
+
+  symbolSelect.addEventListener("change", updateMarketLabel);
+  updateMarketLabel();
+}
 
   if (connectButton) {
     connectButton.addEventListener("click", connectDeriv);

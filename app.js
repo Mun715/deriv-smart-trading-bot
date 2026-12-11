@@ -240,9 +240,9 @@ function analyze() {
     strengthText = "Moderate";
   }
 
-  if (ups >= 8 && netMovement > 0 && strength >= 0.35) {
+  if (ups >= 8 && netMovement > 0 && strength >= 0.50) {
     signal = "UP";
-  } else if (downs >= 8 && netMovement < 0 && strength >= 0.35) {
+  } else if (downs >= 8 && netMovement < 0 && strength >= 0.50) {
     signal = "DOWN";
   }
 

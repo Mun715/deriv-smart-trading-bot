@@ -13,6 +13,11 @@ function showStatus(message) {
 
   if (authEl) authEl.textContent = message;
   if (marketEl) marketEl.textContent = message;
+  const indicatorEl = document.getElementById("scanIndicator");
+
+if (indicatorEl) {
+  indicatorEl.textContent = "● " + message;
+}
 
   console.log(message);
 }

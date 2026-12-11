@@ -236,6 +236,15 @@ if (confirmationStatusEl) {
   }
 
   const netMovement = recent[11] - recent[0];
+  const firstHalfAverage =
+  recent.slice(0, 6).reduce((a, b) => a + b, 0) / 6;
+
+const secondHalfAverage =
+  recent.slice(6, 12).reduce((a, b) => a + b, 0) / 6;
+
+const trendDirection =
+  secondHalfAverage > firstHalfAverage ? "UP" :
+  secondHalfAverage < firstHalfAverage ? "DOWN" : "SIDEWAYS";
 
   const strength = totalMovement === 0
     ? 0
@@ -256,9 +265,9 @@ if (confirmationStatusEl) {
     strengthText = "Moderate";
   }
 
-  if (!sidewaysMarket && ups >= 8 && netMovement > 0 && strength >= 0.50) {
+  if (!sidewaysMarket && trendDirection === "UP" && ups >= 8 && netMovement > 0 && strength >= 0.50) {
     signal = "UP";
-  } else if (!sidewaysMarket && downs >= 8 && netMovement < 0 && strength >= 0.50) {
+  } else if (!sidewaysMarket && trendDirection === "DOWN" && downs >= 8 && netMovement < 0 && strength >= 0.50) {
     signal = "DOWN";
   }
 

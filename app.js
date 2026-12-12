@@ -124,7 +124,13 @@ if (!socketUrl.startsWith("wss://api.derivws.com/trading/v1/options/ws/demo?otp=
 // Start public market price scanner
 function startScan() {
   stopped = false;
+  if (reconnectTimer) {
+  clearTimeout(reconnectTimer);
+  reconnectTimer = null;
+}
   prices = [];
+  pendingSignal = "WAIT";
+confirmationCount = 0;
   lastPrice = null;
 
   const priceEl = document.getElementById("price");
@@ -197,14 +203,20 @@ showStatus("Symbols received. Starting " + selectedSymbol + " scan...");
   };
 
   marketSocket.onclose = () => {
-    if (!stopped) {
-      showStatus("Scanner connection closed. Tap Start Scan to retry.");
-    }
-  };
-}
+  if (!stopped) {
+    showStatus("Scanner disconnected. Reconnecting in 5 seconds...");
 
+    reconnectTimer = setTimeout(() => {
+      if (!stopped) {
+        startScan();
+      }
+    }, 5000);
+  }
+};
+}
 let pendingSignal = "WAIT";
 let confirmationCount = 0;
+let reconnectTimer = null;
 
 function analyze() {
   if (prices.length < 12) {
@@ -338,6 +350,10 @@ function recordSignalHistory(signal, strengthText) {
 // Stop scanner only; no trades are placed
 function stopBot() {
   stopped = true;
+  if (reconnectTimer) {
+  clearTimeout(reconnectTimer);
+  reconnectTimer = null;
+}
   paperTrading = false;
 paperOpenTrade = null;
 paperTicksHeld = 0;

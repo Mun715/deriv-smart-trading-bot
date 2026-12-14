@@ -487,6 +487,9 @@ function checkPaperTradeSafety(stake) {
   if (paperEmergencyStop) {
     return "Emergency stop is ON.";
   }
+  if (Number(protectionSettings?.emergency_stop) === 1) {
+  return "Emergency stop is ON.";
+}
 
   if (!protectionSettings) {
     return "Protection settings are not loaded.";
@@ -626,6 +629,10 @@ function startPaperTrading() {
     riskStatus.textContent = "STOPPED: Protection settings not loaded.";
     return;
   }
+  if (Number(protectionSettings.emergency_stop) === 1) {
+  riskStatus.textContent = "STOPPED: Backend Emergency Stop is ON.";
+  return;
+}
   if (paperStartingBalance > 0) {
   riskStatus.textContent =
     "A paper session has already started. Do not restart it.";

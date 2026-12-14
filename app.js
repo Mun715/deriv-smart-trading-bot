@@ -1,5 +1,6 @@
 
 const PUBLIC_WS = "wss://api.derivws.com/trading/v1/options/ws/public";
+const BACKGROUND_SCANNER = "https://deriv-background-scanner.mchikomo715.workers.dev";
 const AUTH_FUNCTION = "https://late-snow-3fee.mchikomo715.workers.dev";
 let authSocket = null;
 let marketSocket = null;
@@ -171,6 +172,27 @@ confirmationCount = 0;
 
     if (data.msg_type === "active_symbols") {
       const selectedSymbol = document.getElementById("symbol").value;
+      fetch(BACKGROUND_SCANNER + "/start", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+    symbol: selectedSymbol
+  })
+})
+.then(response => {
+  if (!response.ok) {
+    throw new Error("Background scanner returned " + response.status);
+  }
+  return response.json();
+})
+.then(result => {
+  console.log("Background scanner:", result);
+})
+.catch(error => {
+  console.error("Background scanner error:", error);
+});
 showStatus("Symbols received. Starting " + selectedSymbol + " scan...");
 
       marketSocket.send(JSON.stringify({
@@ -350,6 +372,18 @@ function recordSignalHistory(signal, strengthText) {
 // Stop scanner only; no trades are placed
 function stopBot() {
   stopped = true;
+  fetch(BACKGROUND_SCANNER + "/stop", {
+  method: "POST"
+})
+.then(response => {
+  if (!response.ok) {
+    throw new Error("Background scanner stop failed");
+  }
+  console.log("Background scanner stopped.");
+})
+.catch(error => {
+  console.error("Background scanner stop error:", error);
+});
   if (reconnectTimer) {
   clearTimeout(reconnectTimer);
   reconnectTimer = null;

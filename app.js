@@ -375,11 +375,13 @@ function stopBot() {
   fetch(BACKGROUND_SCANNER + "/stop", {
   method: "POST"
 })
-.then(response => {
+.then(async response => {
   if (!response.ok) {
     throw new Error("Background scanner stop failed");
   }
   console.log("Background scanner stopped.");
+  console.log("Background scanner stop response:", await response.json());
+showStatus("Background scanner stop request succeeded.");
 })
 .catch(error => {
   console.error("Background scanner stop error:", error);

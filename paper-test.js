@@ -92,6 +92,60 @@ const extraTests = [
 ];
 
 tests.push(...extraTests);
+function isValidSavedState(state) {
+  return (
+    Number.isFinite(state.balance) &&
+    state.balance >= 0 &&
+    Number.isFinite(state.startingBalance) &&
+    state.startingBalance > 0 &&
+    Number.isFinite(state.dailyLoss) &&
+    state.dailyLoss >= 0 &&
+    Number.isFinite(state.consecutiveLosses) &&
+    state.consecutiveLosses >= 0 &&
+    Number.isFinite(state.tradesToday) &&
+    state.tradesToday >= 0
+  );
+}
+
+const validationTests = [
+  {
+    name: "Reject negative balance",
+    passed: !isValidSavedState({
+      balance: -1, startingBalance: 10,
+      dailyLoss: 0, consecutiveLosses: 0, tradesToday: 0
+    })
+  },
+  {
+    name: "Reject negative daily loss",
+    passed: !isValidSavedState({
+      balance: 10, startingBalance: 10,
+      dailyLoss: -1, consecutiveLosses: 0, tradesToday: 0
+    })
+  },
+  {
+    name: "Reject negative loss count",
+    passed: !isValidSavedState({
+      balance: 10, startingBalance: 10,
+      dailyLoss: 0, consecutiveLosses: -1, tradesToday: 0
+    })
+  },
+  {
+    name: "Reject negative trade count",
+    passed: !isValidSavedState({
+      balance: 10, startingBalance: 10,
+      dailyLoss: 0, consecutiveLosses: 0, tradesToday: -1
+    })
+  },
+  {
+    name: "Accept valid saved state",
+    passed: isValidSavedState({
+      balance: 10, startingBalance: 10,
+      dailyLoss: 0, consecutiveLosses: 0, tradesToday: 0
+    })
+  }
+];
+
+tests.push(...validationTests);
 
 console.log("PAPER TRADING TESTS");
 

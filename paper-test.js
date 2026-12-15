@@ -12,14 +12,17 @@ function simulateFiveTicks(direction, entryPrice, ticks, stake) {
 
   const exitPrice = ticks[4];
 
-  const won =
-    (direction === "UP" && exitPrice > entryPrice) ||
-    (direction === "DOWN" && exitPrice < entryPrice);
+  const outcome = calculatePaperOutcome(
+  direction,
+  entryPrice,
+  exitPrice,
+  stake
+);
 
   return {
     status: "COMPLETE",
-    result: won ? "WIN" : "LOSS",
-    profitOrLoss: won ? stake : -stake,
+    result: outcome.won ? "WIN" : "LOSS",
+profitOrLoss: outcome.profitOrLoss,
     ticksHeld: 5
   };
 }

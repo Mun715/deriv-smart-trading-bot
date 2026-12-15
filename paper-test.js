@@ -1,31 +1,61 @@
 
-// Standalone paper calculation test
-// No API connection and no real trades.
+// Standalone paper trading tests
+// No API connection. No real trades.
 
-function testPaperResult(direction, entryPrice, exitPrice, stake) {
+function simulateFiveTicks(direction, entryPrice, ticks, stake) {
+  if (ticks.length < 5) {
+    return {
+      status: "WAIT",
+      ticksHeld: ticks.length
+    };
+  }
+
+  const exitPrice = ticks[4];
+
   const won =
     (direction === "UP" && exitPrice > entryPrice) ||
     (direction === "DOWN" && exitPrice < entryPrice);
 
   return {
-    direction,
-    entryPrice,
-    exitPrice,
-    stake,
+    status: "COMPLETE",
     result: won ? "WIN" : "LOSS",
-    profitOrLoss: won ? stake : -stake
+    profitOrLoss: won ? stake : -stake,
+    ticksHeld: 5
   };
 }
 
+function checkMockSafety(stake, emergencyStop) {
+  if (emergencyStop) return "BLOCKED";
+  if (!Number.isFinite(stake) || stake <= 0) return "INVALID";
+  return "ALLOWED";
+}
+
 const tests = [
-  testPaperResult("UP", 100, 101, 0.05),
-  testPaperResult("DOWN", 100, 99, 0.05),
-  testPaperResult("UP", 100, 99, 0.05),
-  testPaperResult("DOWN", 100, 101, 0.05)
+  {
+    name: "Four ticks",
+    passed: simulateFiveTicks("UP", 100, [100.1, 100.2, 100.3, 100.4], 0.05).status === "WAIT"
+  },
+  {
+    name: "Five ticks",
+    passed: simulateFiveTicks("UP", 100, [100.1, 100.2, 100.3, 100.4, 101], 0.05).result === "WIN"
+  },
+  {
+    name: "UP loss",
+    passed: simulateFiveTicks("UP", 100, [99.9, 99.8, 99.7, 99.6, 99], 0.05).result === "LOSS"
+  },
+  {
+    name: "Emergency Stop",
+    passed: checkMockSafety(0.05, true) === "BLOCKED"
+  },
+  {
+    name: "Invalid stake",
+    passed: checkMockSafety(0, false) === "INVALID"
+  }
 ];
 
-console.log("PAPER CALCULATION TESTS");
+console.log("PAPER TRADING TESTS");
 
-tests.forEach((test, index) => {
-  console.log("Test", index + 1, test);
+tests.forEach(test => {
+  console.log(test.name, test.passed ? "PASS" : "FAIL");
 });
+

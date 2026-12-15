@@ -437,10 +437,15 @@ function loadPaperState() {
 
     if (
       !Number.isFinite(state.balance) ||
+state.balance < 0 ||
       !Number.isFinite(state.startingBalance) ||
+      state.startingBalance <= 0 ||
       !Number.isFinite(state.dailyLoss) ||
+      state.dailyLoss < 0 ||
       !Number.isFinite(state.consecutiveLosses) ||
-      !Number.isFinite(state.tradesToday)
+      state.consecutiveLosses < 0 ||
+      !Number.isFinite(state.tradesToday) ||
+      state.tradesToday < 0 
     ) {
       return;
     }
@@ -453,6 +458,7 @@ function loadPaperState() {
 
     if (state.date !== new Date().toLocaleDateString()) {
   paperDailyLoss = 0;
+  paperConsecutiveLosses = 0;
   paperTradesToday = 0;
   savePaperState();
 }

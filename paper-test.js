@@ -146,7 +146,114 @@ const validationTests = [
 ];
 
 tests.push(...validationTests);
+// Isolated test version of loadPaperState.
+// Uses fake data only. Does not access browser storage.
 
+function testLoadPaperState(savedText, today) {
+  try {
+    if (!savedText) return null;
+
+    const state = JSON.parse(savedText);
+
+    if (
+      !Number.isFinite(state.balance) ||
+      state.balance < 0 ||
+      !Number.isFinite(state.startingBalance) ||
+      state.startingBalance <= 0 ||
+      !Number.isFinite(state.dailyLoss) ||
+      state.dailyLoss < 0 ||
+      !Number.isFinite(state.consecutiveLosses) ||
+      state.consecutiveLosses < 0 ||
+      !Number.isFinite(state.tradesToday) ||
+      state.tradesToday < 0
+    ) {
+      return null;
+    }
+
+    const result = {
+      balance: state.balance,
+      startingBalance: state.startingBalance,
+      dailyLoss: state.dailyLoss,
+      consecutiveLosses: state.consecutiveLosses,
+      tradesToday: state.tradesToday,
+      date: state.date,
+      paperTrading: false,
+      openTrade: null,
+      ticksHeld: 0
+    };
+
+    if (state.date !== today) {
+      result.dailyLoss = 0;
+      result.consecutiveLosses = 0;
+      result.tradesToday = 0;
+      result.date = today;
+    }
+
+    return result;
+  } catch (error) {
+    return null;
+  }
+}
+const restoreTests = [
+  {
+    name: "Restore current saved session",
+    passed: testLoadPaperState(
+      JSON.stringify({
+        balance: 9.95,
+        startingBalance: 10,
+        dailyLoss: 0.05,
+        consecutiveLosses: 1,
+        tradesToday: 2,
+        date: "TODAY"
+      }),
+      "TODAY"
+    )?.balance === 9.95
+  },
+  {
+    name: "Reset counters for new day",
+    passed: (() => {
+      const result = testLoadPaperState(
+        JSON.stringify({
+          balance: 9,
+          startingBalance: 10,
+          dailyLoss: 1,
+          consecutiveLosses: 3,
+          tradesToday: 5,
+          date: "YESTERDAY"
+        }),
+        "TODAY"
+      );
+      return result !== null &&
+        result.dailyLoss === 0 &&
+        result.consecutiveLosses === 0 &&
+        result.tradesToday === 0;
+    })()
+  },
+  {
+    name: "Reject invalid saved JSON",
+    passed: testLoadPaperState("{invalid", "TODAY") === null
+  },
+  {
+    name: "Reject empty saved data",
+    passed: testLoadPaperState("", "TODAY") === null
+  },
+  {
+    name: "Stop trading after restore",
+    passed: testLoadPaperState(
+      JSON.stringify({
+        balance: 10,
+        startingBalance: 10,
+        dailyLoss: 0,
+        consecutiveLosses: 0,
+        tradesToday: 0,
+        date: "TODAY"
+      }),
+      "TODAY"
+    )?.paperTrading === false
+  }
+];
+
+tests.push(...restoreTests);
 console.log("PAPER TRADING TESTS");
 
 [...tests].forEach((test, index) => {

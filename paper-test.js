@@ -52,10 +52,54 @@ const tests = [
     passed: checkMockSafety(0, false) === "INVALID"
   }
 ];
+function calculatePaperBalance(balance, stake, won) {
+  return won ? balance + stake : balance - stake;
+}
+
+function checkDailyLoss(dailyLoss, limit) {
+  return dailyLoss >= limit ? "BLOCKED" : "ALLOWED";
+}
+
+function checkConsecutiveLosses(losses, limit) {
+  return losses >= limit ? "BLOCKED" : "ALLOWED";
+}
+
+function checkDailyTrades(trades, limit) {
+  return trades >= limit ? "BLOCKED" : "ALLOWED";
+}
+
+const extraTests = [
+  {
+    name: "Winning balance",
+    passed: calculatePaperBalance(10, 0.05, true) === 10.05
+  },
+  {
+    name: "Losing balance",
+    passed: calculatePaperBalance(10, 0.05, false) === 9.95
+  },
+  {
+    name: "Daily loss limit",
+    passed: checkDailyLoss(2, 2) === "BLOCKED"
+  },
+  {
+    name: "Consecutive loss limit",
+    passed: checkConsecutiveLosses(3, 3) === "BLOCKED"
+  },
+  {
+    name: "Daily trade limit",
+    passed: checkDailyTrades(5, 5) === "BLOCKED"
+  }
+];
+
+tests.push(...extraTests);
 
 console.log("PAPER TRADING TESTS");
 
-tests.forEach(test => {
-  console.log(test.name, test.passed ? "PASS" : "FAIL");
+[...tests].forEach((test, index) => {
+  console.log(
+    "Test " + (index + 1) + ": " +
+    test.name + " — " +
+    (test.passed ? "PASS" : "FAIL")
+  );
 });
 

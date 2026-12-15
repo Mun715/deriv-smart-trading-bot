@@ -17,11 +17,10 @@
   const output = document.getElementById("results");
 
   output.textContent = tests.map((test, index) =>
-    "Test " + (index + 1) + ": " +
-    test.direction + " — " +
-    test.result + " — $" +
-    test.profitOrLoss.toFixed(2)
-  ).join("\n");
+  "Test " + (index + 1) + ": " +
+  test.name + " — " +
+  (test.passed ? "PASS" : "FAIL")
+).join("\n");
 </script>
 </body>
 </html>

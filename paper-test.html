@@ -15,12 +15,16 @@
   <script src="paper-test.js"></script>
   <script>
   const output = document.getElementById("results");
+const passed = tests.filter(test => test.passed).length;
 
-  output.textContent = tests.map((test, index) =>
-  "Test " + (index + 1) + ": " +
-  test.name + " — " +
-  (test.passed ? "PASS" : "FAIL")
-).join("\n");
+output.textContent =
+  "Passed " + passed + " of " + tests.length + " tests\n\n" +
+  tests.map((test, index) =>
+    "Test " + (index + 1) + ": " +
+    test.name + " — " +
+    (test.passed ? "PASS" : "FAIL")
+  ).join("\n");
+  
 </script>
 </body>
 </html>

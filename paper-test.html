@@ -1,0 +1,27 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paper Trading Calculation Test</title>
+</head>
+<body>
+  <h2>Paper Trading Calculation Test</h2>
+  <p>Simulation only. No real trades.</p>
+
+  <pre id="results">Running tests...</pre>
+
+  <script src="paper-test.js"></script>
+  <script>
+  const output = document.getElementById("results");
+
+  output.textContent = tests.map((test, index) =>
+    "Test " + (index + 1) + ": " +
+    test.direction + " — " +
+    test.result + " — $" +
+    test.profitOrLoss.toFixed(2)
+  ).join("\n");
+</script>
+</body>
+</html>

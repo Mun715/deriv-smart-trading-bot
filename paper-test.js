@@ -259,7 +259,7 @@ const restoreTests = [
 window.tests.push(...restoreTests);
 console.log("PAPER TRADING TESTS");
 
-[...tests].forEach((test, index) => {
+[...window.tests].forEach((test, index) => {
   console.log(
     "Test " + (index + 1) + ": " +
     test.name + " — " +

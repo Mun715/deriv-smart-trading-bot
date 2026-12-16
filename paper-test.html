@@ -14,16 +14,22 @@
   <script src="paper-engine.js"></script>
   <script src="paper-test.js"></script>
   <script>
+  try {
   const output = document.getElementById("results");
-const passed = tests.filter(test => test.passed).length;
+  const passed = tests.filter(test => test.passed).length;
 
-output.textContent =
-  "Passed " + passed + " of " + tests.length + " tests\n\n" +
-  tests.map((test, index) =>
-    "Test " + (index + 1) + ": " +
-    test.name + " — " +
-    (test.passed ? "PASS" : "FAIL")
-  ).join("\n");
+  output.textContent =
+    "Passed " + passed + " of " + tests.length + " tests\n\n" +
+    tests.map((test, index) =>
+      "Test " + (index + 1) + ": " +
+      test.name + " — " +
+      (test.passed ? "PASS" : "FAIL")
+    ).join("\n");
+
+} catch (error) {
+  document.getElementById("results").textContent =
+    "TEST ERROR: " + error.message;
+}
   
 </script>
 </body>

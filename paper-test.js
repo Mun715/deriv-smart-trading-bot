@@ -33,7 +33,7 @@ function checkMockSafety(stake, emergencyStop) {
   return "ALLOWED";
 }
 
-const tests = [
+var tests = [
   {
     name: "Four ticks",
     passed: simulateFiveTicks("UP", 100, [100.1, 100.2, 100.3, 100.4], 0.05).status === "WAIT"

@@ -266,4 +266,4 @@ console.log("PAPER TRADING TESTS");
     (test.passed ? "PASS" : "FAIL")
   );
 });
-
+window.tests = tests;

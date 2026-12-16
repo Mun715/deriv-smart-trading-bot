@@ -11,30 +11,14 @@
   <p>Simulation only. No real trades.</p>
 
   <pre id="results">Running tests...</pre>
-  <script src="paper-engine.js"></script>
-  <script src="paper-test.js"></script>
-  <script>
+
+<script src="paper-engine.js"></script>
+<script src="paper-test.js"></script>
+
+<script>
 document.getElementById("results").textContent =
-  typeof window.tests + " — test script check";
+  "Test list type: " + typeof window.tests;
 </script>
-  <script>
-  try {
-  const output = document.getElementById("results");
-  const passed = window.tests.filter(test => test.passed).length;
 
-  output.textContent =
-    "Passed " + passed + " of " + window.tests.length + " tests\n\n" +
-    window.tests.map((test, index) =>
-      "Test " + (index + 1) + ": " +
-      test.name + " — " +
-      (test.passed ? "PASS" : "FAIL")
-    ).join("\n");
-
-} catch (error) {
-  document.getElementById("results").textContent =
-    "TEST ERROR: " + error.message;
-}
-  
-</script>
 </body>
 </html>

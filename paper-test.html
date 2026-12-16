@@ -14,6 +14,10 @@
   <script src="paper-engine.js"></script>
   <script src="paper-test.js"></script>
   <script>
+document.getElementById("results").textContent =
+  typeof window.tests + " — test script check";
+</script>
+  <script>
   try {
   const output = document.getElementById("results");
   const passed = window.tests.filter(test => test.passed).length;

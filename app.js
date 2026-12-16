@@ -587,13 +587,18 @@ function updatePaperTrade(price) {
 
   if (paperTicksHeld < 5) return;
 
-  const won =
-    (paperOpenTrade.direction === "UP" &&
-      price > paperOpenTrade.entryPrice) ||
-    (paperOpenTrade.direction === "DOWN" &&
-      price < paperOpenTrade.entryPrice);
-
   const stake = paperOpenTrade.stake;
+
+  const outcome = calculatePaperOutcome(
+    paperOpenTrade.direction,
+    paperOpenTrade.entryPrice,
+    price,
+    stake
+  );
+
+  if (!outcome) return;
+
+  const won = outcome.won;
 
   if (won) {
     paperBalance += stake;
@@ -609,7 +614,7 @@ function updatePaperTrade(price) {
     (paperBalance - paperStartingBalance).toFixed(2);
 
   paperOpenTrade = null;
-paperTicksHeld = 0;
+  paperTicksHeld = 0;
   savePaperState();
 
 const safetyError = checkPaperTradeSafety(stake);

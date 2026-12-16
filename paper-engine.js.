@@ -20,3 +20,4 @@ function calculatePaperOutcome(direction, entryPrice, exitPrice, stake) {
     profitOrLoss: won ? stake : -stake
   };
 }
+console.log("PAPER ENGINE LOADED");

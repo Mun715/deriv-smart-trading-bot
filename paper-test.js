@@ -33,7 +33,7 @@ function checkMockSafety(stake, emergencyStop) {
   return "ALLOWED";
 }
 
-var tests = [
+window.tests = [
   {
     name: "Four ticks",
     passed: simulateFiveTicks("UP", 100, [100.1, 100.2, 100.3, 100.4], 0.05).status === "WAIT"
@@ -266,4 +266,4 @@ console.log("PAPER TRADING TESTS");
     (test.passed ? "PASS" : "FAIL")
   );
 });
-window.tests = tests;
+

@@ -1,4 +1,4 @@
-
+window.tests = [];
 // Standalone paper trading tests
 // No API connection. No real trades.
 

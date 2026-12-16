@@ -16,7 +16,19 @@
 <script src="paper-test.js"></script>
 
 <script>
+const results = window.tests || [];
+
+const passed = results.filter(test => test.passed).length;
+const failed = results.length - passed;
+
 document.getElementById("results").textContent =
+  "Passed " + passed + " of " + results.length +
+  "\nFailed: " + failed + "\n\n" +
+  results.map((test, index) =>
+    (index + 1) + ". " +
+    (test.passed ? "PASS" : "FAIL") +
+    " — " + test.name
+  ).join("\n");
   "Test count: " + window.tests.length +
 " | Calculation function: " + typeof calculatePaperOutcome;
 </script>

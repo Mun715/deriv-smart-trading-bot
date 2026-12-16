@@ -94,7 +94,7 @@ const extraTests = [
   }
 ];
 
-tests.push(...extraTests);
+window.tests.push(...extraTests);
 function isValidSavedState(state) {
   return (
     Number.isFinite(state.balance) &&
@@ -148,7 +148,7 @@ const validationTests = [
   }
 ];
 
-tests.push(...validationTests);
+window.tests.push(...validationTests);
 // Isolated test version of loadPaperState.
 // Uses fake data only. Does not access browser storage.
 
@@ -256,7 +256,7 @@ const restoreTests = [
   }
 ];
 
-tests.push(...restoreTests);
+window.tests.push(...restoreTests);
 console.log("PAPER TRADING TESTS");
 
 [...tests].forEach((test, index) => {

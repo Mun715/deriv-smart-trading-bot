@@ -533,8 +533,8 @@ if (paperBalance <= 0) {
     Number(protectionSettings.max_daily_loss_pct) / 100;
 
   if (
-  (afterTrade ? paperDailyLoss : paperDailyLoss + stake) >
-  maxDailyLoss
+  (afterTrade ? paperDailyLoss : paperDailyLoss + stake) >=
+maxDailyLoss
 ) {
     return "Daily loss limit reached.";
   }

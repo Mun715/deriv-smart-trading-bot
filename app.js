@@ -488,8 +488,8 @@ function emergencyStopPaperTrading() {
   }
 
   stopBot();
-}
-function checkPaperTradeSafety(stake) {
+  
+function checkPaperTradeSafety(stake, afterTrade = false) {
   if (paperEmergencyStop) {
     return "Emergency stop is ON.";
   }
@@ -521,7 +521,7 @@ if (paperBalance <= 0) {
   const maxRisk =
     paperBalance * Number(protectionSettings.max_risk_pct) / 100;
 
-  if (stake > maxRisk) {
+  if (!afterTrade && stake > maxRisk) {
     return "Simulated stake exceeds maximum risk.";
   }
 
@@ -529,7 +529,10 @@ if (paperBalance <= 0) {
     paperStartingBalance *
     Number(protectionSettings.max_daily_loss_pct) / 100;
 
-  if (paperDailyLoss + stake > maxDailyLoss) {
+  if (
+  (afterTrade ? paperDailyLoss : paperDailyLoss + stake) >
+  maxDailyLoss
+) {
     return "Daily loss limit reached.";
   }
 
@@ -599,12 +602,13 @@ function updatePaperTrade(price) {
   if (!outcome) return;
 
   const won = outcome.won;
+  const profitOrLoss = outcome.profitOrLoss;
 
   if (won) {
-    paperBalance += stake;
+    paperBalance += profitOrLoss;
     paperConsecutiveLosses = 0;
   } else {
-    paperBalance -= stake;
+    paperBalance += profitOrLoss;
     paperDailyLoss += stake;
     paperConsecutiveLosses++;
   }
@@ -615,18 +619,19 @@ function updatePaperTrade(price) {
 
   paperOpenTrade = null;
   paperTicksHeld = 0;
+  
   savePaperState();
 
-const safetyError = checkPaperTradeSafety(stake);
+  const safetyError = checkPaperTradeSafety(stake, true);
 
-if (safetyError) {
-  paperTrading = false;
-  document.getElementById("riskStatus").textContent =
-    "Paper trading stopped: " + safetyError;
-} else {
-  document.getElementById("riskStatus").textContent =
-    won ? "Paper trade won." : "Paper trade lost.";
-}
+  if (safetyError) {
+    paperTrading = false;
+    document.getElementById("riskStatus").textContent =
+      "Paper trading stopped: " + safetyError;
+  } else {
+    document.getElementById("riskStatus").textContent =
+      won ? "Paper trade won." : "Paper trade lost.";
+  }
 }
 function startPaperTrading() {
   const riskStatus = document.getElementById("riskStatus");

@@ -517,6 +517,9 @@ if (limits.some(value => !Number.isFinite(value) || value <= 0)) {
 if (paperBalance <= 0) {
   return "Paper balance is exhausted.";
 }
+  if (stake > paperBalance) {
+  return "Simulated stake exceeds available balance.";
+}
   
   const maxRisk =
     paperBalance * Number(protectionSettings.max_risk_pct) / 100;

@@ -714,7 +714,7 @@ if (paperEmergencyStop) paperTrading = false;
       (p.emergency_stop ? "ON" : "OFF");
 
   } catch (error) {
-    statusEl.textContent = "Could not load protection settings.";
+    statusEl.textContent = "Protection error: " + error.message;
   }
 }
 

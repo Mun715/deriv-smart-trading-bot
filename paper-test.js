@@ -27,14 +27,12 @@ profitOrLoss: outcome.profitOrLoss,
   };
 }
 
-function checkMockSafety(stake, emergencyStop) {
+function checkMockSafety(stake, emergencyStop, balance) {
   if (emergencyStop) return "BLOCKED";
   if (!Number.isFinite(stake) || stake <= 0) return "INVALID";
+  if (stake > balance) return "INSUFFICIENT_BALANCE";
   return "ALLOWED";
 }
-
-window.tests = [
-  {
     name: "Four ticks",
     passed: simulateFiveTicks("UP", 100, [100.1, 100.2, 100.3, 100.4], 0.05).status === "WAIT"
   },
@@ -255,7 +253,12 @@ const restoreTests = [
     )?.paperTrading === false
   }
 ];
-
+window.tests.push({
+  name: "Stake cannot exceed available balance",
+  passed:
+    checkMockSafety(12, false, 10) ===
+    "INSUFFICIENT_BALANCE"
+});
 window.tests.push(...restoreTests);
 console.log("PAPER TRADING TESTS");
 

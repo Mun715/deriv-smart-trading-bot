@@ -33,6 +33,8 @@ function checkMockSafety(stake, emergencyStop, balance) {
   if (stake > balance) return "INSUFFICIENT_BALANCE";
   return "ALLOWED";
 }
+const basicTests = [
+  {
     name: "Four ticks",
     passed: simulateFiveTicks("UP", 100, [100.1, 100.2, 100.3, 100.4], 0.05).status === "WAIT"
   },
@@ -53,6 +55,7 @@ function checkMockSafety(stake, emergencyStop, balance) {
     passed: checkMockSafety(0, false) === "INVALID"
   }
 ];
+window.tests.push(...basicTests);
 function calculatePaperBalance(balance, stake, won) {
   return won ? balance + stake : balance - stake;
 }

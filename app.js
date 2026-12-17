@@ -488,7 +488,7 @@ function emergencyStopPaperTrading() {
   }
 
   stopBot();
-  
+}
 function checkPaperTradeSafety(stake, afterTrade = false) {
   if (paperEmergencyStop) {
     return "Emergency stop is ON.";

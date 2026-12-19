@@ -6,7 +6,8 @@ function calculatePaperOutcome(direction, entryPrice, exitPrice, stake) {
     !Number.isFinite(entryPrice) ||
     !Number.isFinite(exitPrice) ||
     !Number.isFinite(stake) ||
-    stake <= 0
+    stake <= 0 ||
+    (direction !== "UP" && direction !== "DOWN")
   ) {
     return null;
   }
@@ -15,14 +16,14 @@ function calculatePaperOutcome(direction, entryPrice, exitPrice, stake) {
     (direction === "UP" && exitPrice > entryPrice) ||
     (direction === "DOWN" && exitPrice < entryPrice);
 
+  const breakeven = exitPrice === entryPrice;
+
   return {
     won: won,
-    profitOrLoss: won ? stake : -stake
+    status: won ? "WIN" : breakeven ? "BREAKEVEN" : "LOSS",
+    profitOrLoss: won ? stake : breakeven ? 0 : -stake
   };
 }
-console.log("PAPER ENGINE LOADED");
-// Shared paper-trading safety checks.
-// Used by the app and the isolated test page.
 
 function calculatePaperSafety(stake, afterTrade, state) {
   if (state.paperEmergencyStop) {

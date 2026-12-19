@@ -429,6 +429,9 @@ function savePaperState() {
     dailyLoss: paperDailyLoss,
     consecutiveLosses: paperConsecutiveLosses,
     tradesToday: paperTradesToday,
+    tradeHistory: Array.from(
+  document.querySelectorAll("#paperTradeHistory li")
+).map(item => item.textContent),
     date: new Date().toLocaleDateString()
   };
 
@@ -463,6 +466,21 @@ state.balance < 0 ||
     paperDailyLoss = state.dailyLoss;
     paperConsecutiveLosses = state.consecutiveLosses;
     paperTradesToday = state.tradesToday;
+    const historyEl = document.getElementById("paperTradeHistory");
+
+if (historyEl && Array.isArray(state.tradeHistory)) {
+  historyEl.innerHTML = "";
+
+  state.tradeHistory.slice(0, 50).forEach(entry => {
+    const item = document.createElement("li");
+    item.textContent = entry;
+    historyEl.appendChild(item);
+  });
+
+  if (state.tradeHistory.length === 0) {
+    historyEl.innerHTML = "<li>No completed paper trades yet</li>";
+  }
+}
 
     if (state.date !== new Date().toLocaleDateString()) {
   paperDailyLoss = 0;

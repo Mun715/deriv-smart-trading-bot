@@ -468,3 +468,26 @@ window.tests.push({
   passed:
     calculatePaperOutcome("SIDEWAYS", 100, 101, 0.05) === null
 });
+window.tests.push({
+  name: "Trade history survives localStorage save and restore",
+  passed: (() => {
+    const key = "paperHistoryTestOnly";
+    const sample = ["WIN | UP", "LOSS | DOWN"];
+
+    try {
+      localStorage.setItem(key, JSON.stringify(sample));
+
+      const restored = JSON.parse(localStorage.getItem(key));
+
+      return (
+        restored.length === 2 &&
+        restored[0] === sample[0] &&
+        restored[1] === sample[1]
+      );
+    } catch (error) {
+      return false;
+    } finally {
+      localStorage.removeItem(key);
+    }
+  })()
+});

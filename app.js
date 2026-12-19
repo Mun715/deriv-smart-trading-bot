@@ -563,6 +563,7 @@ maxDailyLoss
 
   return null;
 }
+window.checkPaperTradeSafety = checkPaperTradeSafety;
 function openPaperTrade(signal, price) {
   if (!paperTrading || paperOpenTrade) return;
 

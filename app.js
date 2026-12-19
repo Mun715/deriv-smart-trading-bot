@@ -237,12 +237,14 @@ showStatus("Symbols received. Starting " + selectedSymbol + " scan...");
 };
 }
 let pendingSignal = "WAIT";
+let lastProcessedSignal = "WAIT";
 let confirmationCount = 0;
 let reconnectTimer = null;
 
 function analyze() {
   if (prices.length < 12) {
   pendingSignal = "WAIT";
+    lastProcessedSignal = "WAIT";
   confirmationCount = 0;
     const confirmationEl = document.getElementById("confirmation");
 if (confirmationEl) confirmationEl.textContent = "0/3";
@@ -311,7 +313,9 @@ const trendDirection =
   pendingSignal = signal;
   confirmationCount = signal === "WAIT" ? 0 : 1;
 }
-
+if (signal === "WAIT") {
+  lastProcessedSignal = "WAIT";
+}
   if (signal !== "WAIT" && confirmationCount < 3) {
   signal = "WAIT";
 }
@@ -326,7 +330,11 @@ if (confirmationStatusEl) {
     confirmationCount >= 3 ? "SIGNAL CONFIRMED" : "Waiting for confirmation";
 }
 showSignal(signal);
-if (signal === "UP" || signal === "DOWN") {
+if (
+  (signal === "UP" || signal === "DOWN") &&
+  signal !== lastProcessedSignal
+) {
+  lastProcessedSignal = signal;
   openPaperTrade(signal, lastPrice);
 }
   const strengthEl = document.getElementById("strength");

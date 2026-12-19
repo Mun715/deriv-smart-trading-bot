@@ -439,3 +439,32 @@ window.tests.push({
       }
     }) === "Invalid simulated stake."
 });
+window.tests.push({
+  name: "UP trade records a WIN",
+  passed:
+    calculatePaperOutcome("UP", 100, 101, 0.05).status === "WIN" &&
+    calculatePaperOutcome("UP", 100, 101, 0.05).profitOrLoss === 0.05
+});
+window.tests.push({
+  name: "DOWN trade records a LOSS",
+  passed:
+    calculatePaperOutcome("DOWN", 100, 101, 0.05).status === "LOSS" &&
+    calculatePaperOutcome("DOWN", 100, 101, 0.05).profitOrLoss === -0.05
+});
+window.tests.push({
+  name: "Equal entry and exit records BREAKEVEN",
+  passed:
+    calculatePaperOutcome("UP", 100, 100, 0.05).status === "BREAKEVEN" &&
+    calculatePaperOutcome("UP", 100, 100, 0.05).profitOrLoss === 0
+});
+window.tests.push({
+  name: "DOWN trade records a WIN",
+  passed:
+    calculatePaperOutcome("DOWN", 100, 99, 0.05).status === "WIN" &&
+    calculatePaperOutcome("DOWN", 100, 99, 0.05).profitOrLoss === 0.05
+});
+window.tests.push({
+  name: "Invalid trade direction is rejected",
+  passed:
+    calculatePaperOutcome("SIDEWAYS", 100, 101, 0.05) === null
+});

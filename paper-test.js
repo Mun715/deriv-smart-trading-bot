@@ -85,6 +85,10 @@ const extraTests = [
     name: "Daily loss limit",
     passed: checkDailyLoss(2, 2) === "BLOCKED"
   },
+    {
+    name: "Daily loss below limit",
+    passed: checkDailyLoss(1.99, 2) === "ALLOWED"
+  },
   {
     name: "Consecutive loss limit",
     passed: checkConsecutiveLosses(3, 3) === "BLOCKED"

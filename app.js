@@ -547,27 +547,59 @@ function updatePaperTrade(price) {
 
   if (paperTicksHeld < 5) return;
 
+  const direction = paperOpenTrade.direction;
+  const entryPrice = paperOpenTrade.entryPrice;
   const stake = paperOpenTrade.stake;
 
   const outcome = calculatePaperOutcome(
-    paperOpenTrade.direction,
-    paperOpenTrade.entryPrice,
+    direction,
+    entryPrice,
     price,
     stake
   );
 
   if (!outcome) return;
 
-  const won = outcome.won;
   const profitOrLoss = outcome.profitOrLoss;
 
-  if (won) {
-    paperBalance += profitOrLoss;
+  paperBalance += profitOrLoss;
+
+  if (outcome.status === "WIN") {
     paperConsecutiveLosses = 0;
-  } else {
-    paperBalance += profitOrLoss;
+  } else if (outcome.status === "LOSS") {
     paperDailyLoss += stake;
     paperConsecutiveLosses++;
+  }
+
+  const historyEl = document.getElementById("paperTradeHistory");
+
+  if (historyEl) {
+    if (
+      historyEl.firstElementChild &&
+      historyEl.firstElementChild.textContent ===
+      "No completed paper trades yet"
+    ) {
+      historyEl.innerHTML = "";
+    }
+
+    const item = document.createElement("li");
+
+    item.textContent =
+      outcome.status +
+      " | " + direction +
+      " | Entry: " + entryPrice.toFixed(5) +
+      " | Exit: " + price.toFixed(5) +
+      " | Stake: $" + stake.toFixed(2) +
+      " | P/L: " +
+      (profitOrLoss >= 0 ? "+" : "") +
+      "$" + profitOrLoss.toFixed(2) +
+      " | Balance: $" + paperBalance.toFixed(2);
+
+    historyEl.prepend(item);
+
+    while (historyEl.children.length > 50) {
+      historyEl.removeChild(historyEl.lastElementChild);
+    }
   }
 
   document.getElementById("pnl").textContent =
@@ -576,7 +608,7 @@ function updatePaperTrade(price) {
 
   paperOpenTrade = null;
   paperTicksHeld = 0;
-  
+
   savePaperState();
 
   const safetyError = checkPaperTradeSafety(stake, true);
@@ -587,7 +619,7 @@ function updatePaperTrade(price) {
       "Paper trading stopped: " + safetyError;
   } else {
     document.getElementById("riskStatus").textContent =
-      won ? "Paper trade won." : "Paper trade lost.";
+      "Paper trade " + outcome.status + ".";
   }
 }
 function startPaperTrading() {

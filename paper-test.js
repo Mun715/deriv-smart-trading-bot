@@ -276,4 +276,166 @@ console.log("PAPER TRADING TESTS");
     (test.passed ? "PASS" : "FAIL")
   );
 });
-
+const safetyTestState = {
+  paperEmergencyStop: true,
+  protectionSettings: {
+    emergency_stop: 1,
+    max_risk_pct: 0.5,
+    max_daily_loss_pct: 2,
+    max_consecutive_losses: 3,
+    max_trades_per_day: 5
+  },
+  paperBalance: 10,
+  paperStartingBalance: 10,
+  paperDailyLoss: 0,
+  paperConsecutiveLosses: 0,
+  paperTradesToday: 0
+};
+window.tests.push({
+  name: "Actual safety function blocks Emergency Stop",
+  passed:
+    calculatePaperSafety(0.05, false, safetyTestState) ===
+    "Emergency stop is ON."
+});
+window.tests.push({
+  name: "Actual safety function blocks backend Emergency Stop",
+  passed:
+    calculatePaperSafety(0.05, false, {
+      ...safetyTestState,
+      paperEmergencyStop: false
+    }) === "Emergency stop is ON."
+});
+window.tests.push({
+  name: "Actual safety function rejects invalid stake",
+  passed:
+    calculatePaperSafety(0, false, {
+      ...safetyTestState,
+      paperEmergencyStop: false,
+      protectionSettings: {
+        ...safetyTestState.protectionSettings,
+        emergency_stop: 0
+      }
+    }) === "Invalid simulated stake."
+});
+window.tests.push({
+  name: "Actual safety function blocks insufficient balance",
+  passed:
+    calculatePaperSafety(12, false, {
+      ...safetyTestState,
+      paperEmergencyStop: false,
+      protectionSettings: {
+        ...safetyTestState.protectionSettings,
+        emergency_stop: 0
+      }
+    }) === "Simulated stake exceeds available balance."
+});
+window.tests.push({
+  name: "Actual safety function enforces maximum risk",
+  passed:
+    calculatePaperSafety(0.06, false, {
+      ...safetyTestState,
+      paperEmergencyStop: false,
+      protectionSettings: {
+        ...safetyTestState.protectionSettings,
+        emergency_stop: 0
+      }
+    }) === "Simulated stake exceeds maximum risk."
+});
+window.tests.push({
+  name: "Actual safety function enforces daily loss limit",
+  passed:
+    calculatePaperSafety(0.05, false, {
+      ...safetyTestState,
+      paperEmergencyStop: false,
+      paperDailyLoss: 0.15,
+      protectionSettings: {
+        ...safetyTestState.protectionSettings,
+        emergency_stop: 0
+      }
+    }) === "Daily loss limit reached."
+});
+window.tests.push({
+  name: "Actual safety function enforces consecutive loss limit",
+  passed:
+    calculatePaperSafety(0.05, false, {
+      ...safetyTestState,
+      paperEmergencyStop: false,
+      paperConsecutiveLosses: 3,
+      protectionSettings: {
+        ...safetyTestState.protectionSettings,
+        emergency_stop: 0
+      }
+    }) === "Consecutive loss limit reached."
+});
+window.tests.push({
+  name: "Actual safety function enforces daily trade limit",
+  passed:
+    calculatePaperSafety(0.05, false, {
+      ...safetyTestState,
+      paperEmergencyStop: false,
+      paperTradesToday: 5,
+      protectionSettings: {
+        ...safetyTestState.protectionSettings,
+        emergency_stop: 0
+      }
+    }) === "Daily trade limit reached."
+});
+window.tests.push({
+  name: "Actual safety function blocks missing protection settings",
+  passed:
+    calculatePaperSafety(0.05, false, {
+      ...safetyTestState,
+      paperEmergencyStop: false,
+      protectionSettings: null
+    }) === "Protection settings are not loaded."
+});
+window.tests.push({
+  name: "Actual safety function blocks invalid protection settings",
+  passed:
+    calculatePaperSafety(0.05, false, {
+      ...safetyTestState,
+      paperEmergencyStop: false,
+      protectionSettings: {
+        ...safetyTestState.protectionSettings,
+        emergency_stop: 0,
+        max_risk_pct: 0
+      }
+    }) === "Protection settings are invalid."
+});
+window.tests.push({
+  name: "Actual safety function allows safe stake",
+  passed:
+    calculatePaperSafety(0.05, false, {
+      ...safetyTestState,
+      paperEmergencyStop: false,
+      protectionSettings: {
+        ...safetyTestState.protectionSettings,
+        emergency_stop: 0
+      }
+    }) === null
+});
+window.tests.push({
+  name: "Actual safety function blocks exhausted balance",
+  passed:
+    calculatePaperSafety(0.05, false, {
+      ...safetyTestState,
+      paperEmergencyStop: false,
+      paperBalance: 0,
+      protectionSettings: {
+        ...safetyTestState.protectionSettings,
+        emergency_stop: 0
+      }
+    }) === "Paper balance is exhausted."
+});
+window.tests.push({
+  name: "Actual safety function rejects negative stake",
+  passed:
+    calculatePaperSafety(-0.05, false, {
+      ...safetyTestState,
+      paperEmergencyStop: false,
+      protectionSettings: {
+        ...safetyTestState.protectionSettings,
+        emergency_stop: 0
+      }
+    }) === "Invalid simulated stake."
+});

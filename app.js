@@ -498,70 +498,15 @@ function emergencyStopPaperTrading() {
   stopBot();
 }
 function checkPaperTradeSafety(stake, afterTrade = false) {
-  if (paperEmergencyStop) {
-    return "Emergency stop is ON.";
-  }
-  if (Number(protectionSettings?.emergency_stop) === 1) {
-  return "Emergency stop is ON.";
-}
-
-  if (!protectionSettings) {
-    return "Protection settings are not loaded.";
-  }
-  const limits = [
-  Number(protectionSettings.max_risk_pct),
-  Number(protectionSettings.max_daily_loss_pct),
-  Number(protectionSettings.max_consecutive_losses),
-  Number(protectionSettings.max_trades_per_day)
-];
-
-if (limits.some(value => !Number.isFinite(value) || value <= 0)) {
-  return "Protection settings are invalid.";
-}
-
-  if (!Number.isFinite(stake) || stake <= 0) {
-    return "Invalid simulated stake.";
-  }
-if (paperBalance <= 0) {
-  return "Paper balance is exhausted.";
-}
-  if (stake > paperBalance) {
-  return "Simulated stake exceeds available balance.";
-}
-  
-  const maxRisk =
-    paperBalance * Number(protectionSettings.max_risk_pct) / 100;
-
-  if (!afterTrade && stake > maxRisk) {
-    return "Simulated stake exceeds maximum risk.";
-  }
-
-  const maxDailyLoss =
-    paperStartingBalance *
-    Number(protectionSettings.max_daily_loss_pct) / 100;
-
-  if (
-  (afterTrade ? paperDailyLoss : paperDailyLoss + stake) >=
-maxDailyLoss
-) {
-    return "Daily loss limit reached.";
-  }
-
-  if (
-    paperConsecutiveLosses >=
-    Number(protectionSettings.max_consecutive_losses)
-  ) {
-    return "Consecutive loss limit reached.";
-  }
-
-  if (
-    paperTradesToday >=
-    Number(protectionSettings.max_trades_per_day)
-  ) {
-    return "Daily trade limit reached.";
-  }
-
-  return null;
+  return calculatePaperSafety(stake, afterTrade, {
+    paperEmergencyStop,
+    protectionSettings,
+    paperBalance,
+    paperStartingBalance,
+    paperDailyLoss,
+    paperConsecutiveLosses,
+    paperTradesToday
+  });
 }
 window.checkPaperTradeSafety = checkPaperTradeSafety;
 function openPaperTrade(signal, price) {

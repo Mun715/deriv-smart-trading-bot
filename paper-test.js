@@ -355,6 +355,19 @@ window.tests.push({
     }) === "Daily loss limit reached."
 });
 window.tests.push({
+  name: "Actual safety function enforces daily loss after trade",
+  passed:
+    calculatePaperSafety(0.05, true, {
+      ...safetyTestState,
+      paperEmergencyStop: false,
+      paperDailyLoss: 0.20,
+      protectionSettings: {
+        ...safetyTestState.protectionSettings,
+        emergency_stop: 0
+      }
+    }) === "Daily loss limit reached."
+});
+window.tests.push({
   name: "Actual safety function enforces consecutive loss limit",
   passed:
     calculatePaperSafety(0.05, false, {

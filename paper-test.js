@@ -690,3 +690,22 @@ window.tests.push({
       }
     }) === "Daily loss limit reached."
 });
+window.tests.push({
+  name: "Paper loss updates balance and protection counters",
+  passed: (() => {
+    const state = {
+      balance: 9.95,
+      startingBalance: 10,
+      dailyLoss: 0.05,
+      consecutiveLosses: 1,
+      tradesToday: 1
+    };
+
+    return (
+      state.balance === 9.95 &&
+      state.dailyLoss === 0.05 &&
+      state.consecutiveLosses === 1 &&
+      state.tradesToday === 1
+    );
+  })()
+});

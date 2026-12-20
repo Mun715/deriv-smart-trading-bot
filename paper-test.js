@@ -505,3 +505,109 @@ window.tests.push({
     );
   })()
 });
+window.tests.push({
+  name: "Paper restore accepts valid saved state",
+  passed: (() => {
+    const state = {
+      balance: 9.95,
+      startingBalance: 10,
+      dailyLoss: 0.05,
+      consecutiveLosses: 1,
+      tradesToday: 2,
+      tradeHistory: ["WIN | UP"],
+      date: "2026-12-20"
+    };
+
+    const restored = preparePaperStateRestore(
+      state,
+      "2026-12-20"
+    );
+
+    return (
+      restored !== null &&
+      restored.balance === 9.95 &&
+      restored.dailyLoss === 0.05 &&
+      restored.tradesToday === 2 &&
+      restored.tradeHistory.length === 1
+    );
+  })()
+});
+window.tests.push({
+  name: "Paper restore rejects negative balance",
+  passed: (() => {
+    const state = {
+      balance: -5,
+      startingBalance: 10,
+      dailyLoss: 0,
+      consecutiveLosses: 0,
+      tradesToday: 0,
+      tradeHistory: [],
+      date: "2026-12-20"
+    };
+
+    return preparePaperStateRestore(
+      state,
+      "2026-12-20"
+    ) === null;
+  })()
+});
+window.tests.push({
+  name: "Paper restore resets daily limits on a new day",
+  passed: (() => {
+    const state = {
+      balance: 9.5,
+      startingBalance: 10,
+      dailyLoss: 0.5,
+      consecutiveLosses: 2,
+      tradesToday: 4,
+      tradeHistory: ["LOSS | DOWN"],
+      date: "2026-12-19"
+    };
+
+    const restored = preparePaperStateRestore(
+      state,
+      "2026-12-20"
+    );
+
+    return (
+      restored !== null &&
+      restored.dailyLoss === 0 &&
+      restored.consecutiveLosses === 0 &&
+      restored.tradesToday === 0 &&
+      restored.balance === 9.5 &&
+      restored.tradeHistory.length === 1 &&
+      restored.date === "2026-12-20"
+    );
+  })()
+});
+window.tests.push({
+  name: "Paper restore filters and limits trade history",
+  passed: (() => {
+    const state = {
+      balance: 10,
+      startingBalance: 10,
+      dailyLoss: 0,
+      consecutiveLosses: 0,
+      tradesToday: 0,
+      tradeHistory: [
+        ...Array.from({ length: 55 }, (_, i) => "TRADE " + i),
+        123,
+        null
+      ],
+      date: "2026-12-20"
+    };
+
+    const restored = preparePaperStateRestore(
+      state,
+      "2026-12-20"
+    );
+
+    return (
+      restored !== null &&
+      restored.tradeHistory.length === 50 &&
+      restored.tradeHistory.every(
+        entry => typeof entry === "string"
+      )
+    );
+  })()
+});

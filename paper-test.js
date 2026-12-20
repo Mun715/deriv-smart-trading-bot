@@ -618,3 +618,18 @@ window.tests.push({
     "2026-12-20"
   ) === null
 });
+window.tests.push({
+  name: "Paper restore rejects corrupted saved state",
+  passed: preparePaperStateRestore(
+    {
+      balance: "invalid",
+      startingBalance: 10,
+      dailyLoss: 0,
+      consecutiveLosses: 0,
+      tradesToday: 0,
+      tradeHistory: [],
+      date: "2026-12-20"
+    },
+    "2026-12-20"
+  ) === null
+});

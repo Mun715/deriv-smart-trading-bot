@@ -122,3 +122,34 @@ function restorePaperTradeHistory(history, historyEl) {
 
   return true;
 }
+function preparePaperStateRestore(state, currentDate) {
+  if (
+    !state ||
+    !Number.isFinite(state.balance) ||
+    state.balance < 0 ||
+    !Number.isFinite(state.startingBalance) ||
+    state.startingBalance <= 0 ||
+    !Number.isFinite(state.dailyLoss) ||
+    state.dailyLoss < 0 ||
+    !Number.isFinite(state.consecutiveLosses) ||
+    state.consecutiveLosses < 0 ||
+    !Number.isFinite(state.tradesToday) ||
+    state.tradesToday < 0
+  ) {
+    return null;
+  }
+
+  const newDay = state.date !== currentDate;
+
+  return {
+    balance: state.balance,
+    startingBalance: state.startingBalance,
+    dailyLoss: newDay ? 0 : state.dailyLoss,
+    consecutiveLosses: newDay ? 0 : state.consecutiveLosses,
+    tradesToday: newDay ? 0 : state.tradesToday,
+    tradeHistory: Array.isArray(state.tradeHistory)
+      ? state.tradeHistory.filter(entry => typeof entry === "string").slice(0, 50)
+      : [],
+    date: currentDate
+  };
+}

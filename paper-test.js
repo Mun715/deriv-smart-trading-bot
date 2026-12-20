@@ -18,6 +18,30 @@ function simulateFiveTicks(direction, entryPrice, ticks, stake) {
   exitPrice,
   stake
 );
+  function simulateFiveTicks(direction, entryPrice, ticks, stake) {
+  if (ticks.length < 5) {
+    return {
+      status: "WAIT",
+      ticksHeld: ticks.length
+    };
+  }
+
+  const exitPrice = ticks[4];
+
+  const outcome = calculatePaperOutcome(
+  direction,
+  entryPrice,
+  exitPrice,
+  stake
+);
+
+  return {
+    status: "COMPLETE",
+    result: outcome.won ? "WIN" : "LOSS",
+profitOrLoss: outcome.profitOrLoss,
+    ticksHeld: 5
+  };
+}
 
   return {
     status: "COMPLETE",
@@ -708,4 +732,10 @@ window.tests.push({
       state.tradesToday === 1
     );
   })()
+});
+window.tests.push({
+  name: "Five-tick simulation rejects invalid trade data",
+  passed:
+    simulateFiveTicks("UP", NaN, [101, 102, 103, 104, 105], 0.05)
+      .status === "INVALID"
 });

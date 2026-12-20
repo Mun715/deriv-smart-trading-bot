@@ -657,3 +657,36 @@ window.tests.push({
     "2026-12-20"
   ) === null
 });
+window.tests.push({
+  name: "Stricter backend daily loss limit is enforced",
+  passed:
+    calculatePaperSafety(0.05, false, {
+      ...safetyTestState,
+      paperEmergencyStop: false,
+      paperStartingBalance: 10,
+      paperDailyLoss: 0.15,
+      dailyLimit: 1,
+      protectionSettings: {
+        ...safetyTestState.protectionSettings,
+        emergency_stop: 0,
+        max_daily_loss_pct: 2
+      }
+    }) === "Daily loss limit reached."
+});
+
+window.tests.push({
+  name: "Stricter user daily loss limit is enforced",
+  passed:
+    calculatePaperSafety(0.05, false, {
+      ...safetyTestState,
+      paperEmergencyStop: false,
+      paperStartingBalance: 10,
+      paperDailyLoss: 0.95,
+      dailyLimit: 1,
+      protectionSettings: {
+        ...safetyTestState.protectionSettings,
+        emergency_stop: 0,
+        max_daily_loss_pct: 20
+      }
+    }) === "Daily loss limit reached."
+});

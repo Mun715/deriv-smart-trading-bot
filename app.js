@@ -434,8 +434,7 @@ function savePaperState() {
 ).map(item => item.textContent),
     date: new Date().toLocaleDateString()
   };
-
-  localStorage.setItem("paperTradingState", JSON.stringify(state));
+  localStorage.setItem("paperTradingState", serializePaperState(state));
 }
 
 function loadPaperState() {

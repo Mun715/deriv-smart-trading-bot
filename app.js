@@ -467,19 +467,7 @@ state.balance < 0 ||
     paperTradesToday = state.tradesToday;
     const historyEl = document.getElementById("paperTradeHistory");
 
-if (historyEl && Array.isArray(state.tradeHistory)) {
-  historyEl.innerHTML = "";
-
-  state.tradeHistory.slice(0, 50).forEach(entry => {
-    const item = document.createElement("li");
-    item.textContent = entry;
-    historyEl.appendChild(item);
-  });
-
-  if (state.tradeHistory.length === 0) {
-    historyEl.innerHTML = "<li>No completed paper trades yet</li>";
-  }
-}
+restorePaperTradeHistory(state.tradeHistory, historyEl);
 
     if (state.date !== new Date().toLocaleDateString()) {
   paperDailyLoss = 0;

@@ -611,3 +611,10 @@ window.tests.push({
     );
   })()
 });
+window.tests.push({
+  name: "Paper restore rejects missing saved state",
+  passed: preparePaperStateRestore(
+    null,
+    "2026-12-20"
+  ) === null
+});

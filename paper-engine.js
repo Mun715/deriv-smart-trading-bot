@@ -97,3 +97,28 @@ function calculatePaperSafety(stake, afterTrade, state) {
 
   return null;
 }
+function serializePaperState(state) {
+  return JSON.stringify(state);
+}
+
+function restorePaperTradeHistory(history, historyEl) {
+  if (!historyEl || !Array.isArray(history)) {
+    return false;
+  }
+
+  historyEl.innerHTML = "";
+
+  history.slice(0, 50).forEach(entry => {
+    if (typeof entry !== "string") return;
+
+    const item = document.createElement("li");
+    item.textContent = entry;
+    historyEl.appendChild(item);
+  });
+
+  if (historyEl.children.length === 0) {
+    historyEl.textContent = "No completed paper trades yet";
+  }
+
+  return true;
+}

@@ -70,9 +70,16 @@ function calculatePaperSafety(stake, afterTrade, state) {
     return "Simulated stake exceeds maximum risk.";
   }
 
-  const maxDailyLoss =
-    state.paperStartingBalance *
-    Number(settings.max_daily_loss_pct) / 100;
+  const backendDailyLimit =
+  state.paperStartingBalance *
+  Number(settings.max_daily_loss_pct) / 100;
+
+const userDailyLimit = Number(state.dailyLimit);
+
+const maxDailyLoss =
+  Number.isFinite(userDailyLimit) && userDailyLimit > 0
+    ? Math.min(backendDailyLimit, userDailyLimit)
+    : backendDailyLimit;
 
   if (
     (afterTrade ? state.paperDailyLoss : state.paperDailyLoss + stake) >=

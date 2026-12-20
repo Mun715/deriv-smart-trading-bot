@@ -443,36 +443,25 @@ function loadPaperState() {
 
     if (!saved) return;
 
-    const state = JSON.parse(saved);
+const state = JSON.parse(saved);
 
-    if (
-      !Number.isFinite(state.balance) ||
-state.balance < 0 ||
-      !Number.isFinite(state.startingBalance) ||
-      state.startingBalance <= 0 ||
-      !Number.isFinite(state.dailyLoss) ||
-      state.dailyLoss < 0 ||
-      !Number.isFinite(state.consecutiveLosses) ||
-      state.consecutiveLosses < 0 ||
-      !Number.isFinite(state.tradesToday) ||
-      state.tradesToday < 0 
-    ) {
-      return;
-    }
+const restored = preparePaperStateRestore(
+  state,
+  new Date().toLocaleDateString()
+);
 
-    paperBalance = state.balance;
-    paperStartingBalance = state.startingBalance;
-    paperDailyLoss = state.dailyLoss;
-    paperConsecutiveLosses = state.consecutiveLosses;
-    paperTradesToday = state.tradesToday;
+if (!restored) return;
+    
+paperBalance = restored.balance;
+paperStartingBalance = restored.startingBalance;
+paperDailyLoss = restored.dailyLoss;
+paperConsecutiveLosses = restored.consecutiveLosses;
+paperTradesToday = restored.tradesToday;
     const historyEl = document.getElementById("paperTradeHistory");
 
-restorePaperTradeHistory(state.tradeHistory, historyEl);
+restorePaperTradeHistory(restored.tradeHistory, historyEl);
 
-    if (state.date !== new Date().toLocaleDateString()) {
-  paperDailyLoss = 0;
-  paperConsecutiveLosses = 0;
-  paperTradesToday = 0;
+    if (state.date !== restored.date) {
   savePaperState();
 }
 

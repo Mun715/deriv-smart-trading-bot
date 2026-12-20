@@ -482,6 +482,17 @@ window.tests.push({
     calculatePaperOutcome("SIDEWAYS", 100, 101, 0.05) === null
 });
 window.tests.push({
+  name: "Invalid entry price is rejected",
+  passed:
+    calculatePaperOutcome("UP", NaN, 101, 0.05) === null
+});
+
+window.tests.push({
+  name: "Invalid exit price is rejected",
+  passed:
+    calculatePaperOutcome("UP", 100, NaN, 0.05) === null
+});
+window.tests.push({
   name: "Paper state saves and restores all account fields",
   passed: (() => {
     const sampleState = {

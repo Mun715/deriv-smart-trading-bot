@@ -498,6 +498,7 @@ function checkPaperTradeSafety(stake, afterTrade = false) {
     paperBalance,
     paperStartingBalance,
     paperDailyLoss,
+    dailyLimit: Number(document.getElementById("dailyLimit")?.value),
     paperConsecutiveLosses,
     paperTradesToday
   });

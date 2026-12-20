@@ -469,11 +469,16 @@ window.tests.push({
     calculatePaperOutcome("SIDEWAYS", 100, 101, 0.05) === null
 });
 window.tests.push({
-  name: "Actual paper history helpers save and restore records",
+  name: "Paper state saves and restores all account fields",
   passed: (() => {
     const sampleState = {
-      balance: 10,
-      tradeHistory: ["WIN | UP", "LOSS | DOWN"]
+      balance: 9.95,
+      startingBalance: 10,
+      dailyLoss: 0.05,
+      consecutiveLosses: 1,
+      tradesToday: 2,
+      tradeHistory: ["WIN | UP", "LOSS | DOWN"],
+      date: "2026-12-20"
     };
 
     const saved = serializePaperState(sampleState);
@@ -487,6 +492,12 @@ window.tests.push({
     );
 
     return (
+      restored.balance === 9.95 &&
+      restored.startingBalance === 10 &&
+      restored.dailyLoss === 0.05 &&
+      restored.consecutiveLosses === 1 &&
+      restored.tradesToday === 2 &&
+      restored.date === "2026-12-20" &&
       success === true &&
       testList.children.length === 2 &&
       testList.children[0].textContent === "WIN | UP" &&

@@ -141,7 +141,7 @@ function preparePaperStateRestore(state, currentDate) {
     state.dailyLoss < 0 ||
     !Number.isFinite(state.consecutiveLosses) ||
     state.consecutiveLosses < 0 ||
-    !Number.isFinite(state.tradesToday) ||
+    !Number.isFinite(state.tradesToday) 
     state.tradesToday < 0
   ) {
     return null;

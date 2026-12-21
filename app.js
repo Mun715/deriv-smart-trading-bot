@@ -534,37 +534,38 @@ function openPaperTrade(signal, price) {
   document.getElementById("riskStatus").textContent =
     "Simulated " + signal + " trade opened.";
 }
+
 function updatePaperTrade(price) {
   if (!paperTrading || !paperOpenTrade) return;
   if (!Number.isFinite(price)) return;
-
-  paperTicksHeld++;
-
-  if (paperTicksHeld < 5) return;
 
   const direction = paperOpenTrade.direction;
   const entryPrice = paperOpenTrade.entryPrice;
   const stake = paperOpenTrade.stake;
 
-  const outcome = calculatePaperOutcome(
-    direction,
-    entryPrice,
-    price,
-    stake
-  );
+  const result = processPaperTradeTick({
+    balance: paperBalance,
+    dailyLoss: paperDailyLoss,
+    consecutiveLosses: paperConsecutiveLosses,
+    tradesToday: paperTradesToday,
+    ticksHeld: paperTicksHeld,
+    openTrade: paperOpenTrade
+  }, price);
 
-  if (!outcome) return;
+  if (!result) return;
 
+  paperTicksHeld = result.state.ticksHeld;
+
+  if (!result.completed) return;
+
+  const outcome = result.outcome;
   const profitOrLoss = outcome.profitOrLoss;
 
-  paperBalance += profitOrLoss;
-
-  if (outcome.status === "WIN") {
-    paperConsecutiveLosses = 0;
-  } else if (outcome.status === "LOSS") {
-    paperDailyLoss += stake;
-    paperConsecutiveLosses++;
-  }
+  paperBalance = result.state.balance;
+  paperDailyLoss = result.state.dailyLoss;
+  paperConsecutiveLosses = result.state.consecutiveLosses;
+  paperOpenTrade = null;
+  paperTicksHeld = 0;
 
   const historyEl = document.getElementById("paperTradeHistory");
 
@@ -601,9 +602,6 @@ function updatePaperTrade(price) {
     "Paper P/L: $" +
     (paperBalance - paperStartingBalance).toFixed(2);
 
-  paperOpenTrade = null;
-  paperTicksHeld = 0;
-
   savePaperState();
 
   const safetyError = checkPaperTradeSafety(stake, true);
@@ -617,6 +615,7 @@ function updatePaperTrade(price) {
       "Paper trade " + outcome.status + ".";
   }
 }
+
 function startPaperTrading() {
   const riskStatus = document.getElementById("riskStatus");
 

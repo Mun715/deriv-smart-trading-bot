@@ -1075,3 +1075,35 @@ if (resultsElement) {
   });
 }
 
+window.tests.push({
+  name: "Lifecycle rejects zero stake",
+  passed: processPaperTradeTick({
+    balance: 10,
+    dailyLoss: 0,
+    consecutiveLosses: 0,
+    tradesToday: 1,
+    ticksHeld: 4,
+    openTrade: {
+      direction: "UP",
+      entryPrice: 100,
+      stake: 0
+    }
+  }, 101) === null
+});
+
+window.tests.push({
+  name: "Lifecycle rejects negative stake",
+  passed: processPaperTradeTick({
+    balance: 10,
+    dailyLoss: 0,
+    consecutiveLosses: 0,
+    tradesToday: 1,
+    ticksHeld: 4,
+    openTrade: {
+      direction: "UP",
+      entryPrice: 100,
+      stake: -0.05
+    }
+  }, 101) === null
+});
+

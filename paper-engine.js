@@ -166,6 +166,7 @@ function processPaperTradeTick(state, price) {
     !state ||
     !state.openTrade ||
     !Number.isFinite(price) ||
+    price < 0 ||
     !Number.isFinite(state.ticksHeld) ||
     state.ticksHeld < 0 ||
     !Number.isFinite(state.balance) ||

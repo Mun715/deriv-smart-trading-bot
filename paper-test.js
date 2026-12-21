@@ -1138,4 +1138,23 @@ window.tests.push({
     }
   }, 99) === null
 });
+window.tests.push({
+  name: "Lifecycle rejects missing trade direction",
+  passed: (() => {
+    const state = {
+      balance: 10,
+      dailyLoss: 0,
+      consecutiveLosses: 0,
+      tradesToday: 1,
+      ticksHeld: 4,
+      openTrade: {
+        direction: null,
+        entryPrice: 100,
+        stake: 0.05
+      }
+    };
+
+    return processPaperTradeTick(state, 101) === null;
+  })()
+});
 

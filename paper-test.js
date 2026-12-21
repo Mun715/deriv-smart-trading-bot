@@ -1,4 +1,5 @@
 window.tests = [];
+console.log("TEST FILE STARTED");
 // Standalone paper trading tests
 // No API connection. No real trades.
 

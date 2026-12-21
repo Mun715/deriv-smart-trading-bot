@@ -877,3 +877,43 @@ window.tests.push({
   }) === "Emergency stop is ON."
 });
 
+window.tests.push({
+  name: "Safety blocks trading when backend daily loss limit is reached",
+  passed: calculatePaperSafety(0.05, false, {
+    paperEmergencyStop: false,
+    protectionSettings: {
+      emergency_stop: 0,
+      max_risk_pct: 0.5,
+      max_daily_loss_pct: 2,
+      max_consecutive_losses: 3,
+      max_trades_per_day: 5
+    },
+    paperBalance: 10,
+    paperStartingBalance: 10,
+    paperDailyLoss: 0.20,
+    dailyLimit: 1,
+    paperConsecutiveLosses: 0,
+    paperTradesToday: 0
+  }) === "Daily loss limit reached."
+});
+
+window.tests.push({
+  name: "Safety allows trading below backend daily loss limit",
+  passed: calculatePaperSafety(0.05, false, {
+    paperEmergencyStop: false,
+    protectionSettings: {
+      emergency_stop: 0,
+      max_risk_pct: 0.5,
+      max_daily_loss_pct: 2,
+      max_consecutive_losses: 3,
+      max_trades_per_day: 5
+    },
+    paperBalance: 10,
+    paperStartingBalance: 10,
+    paperDailyLoss: 0.10,
+    dailyLimit: 1,
+    paperConsecutiveLosses: 0,
+    paperTradesToday: 0
+  }) === null
+});
+

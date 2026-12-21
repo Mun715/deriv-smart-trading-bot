@@ -1057,24 +1057,6 @@ window.tests.push({
   }, 101) === null
 });
 
-const resultsElement = document.getElementById("results");
-
-if (resultsElement) {
-  const passed = window.tests.filter(test => test.passed).length;
-  const failed = window.tests.length - passed;
-
-  resultsElement.textContent =
-    "Passed " + passed + " of " + window.tests.length +
-    "\nFailed: " + failed;
-
-  window.tests.forEach((test, index) => {
-    resultsElement.textContent +=
-      "\n" + (index + 1) + ". " +
-      (test.passed ? "PASS" : "FAIL") +
-      " - " + test.name;
-  });
-}
-
 window.tests.push({
   name: "Lifecycle rejects zero stake",
   passed: processPaperTradeTick({

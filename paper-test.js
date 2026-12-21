@@ -1328,3 +1328,22 @@ window.tests.push({
     return processPaperTradeTick(state, 101) === null;
   })()
 });
+window.tests.push({
+  name: "Lifecycle rejects stake exceeding balance",
+  passed: (() => {
+    const state = {
+      balance: 10,
+      dailyLoss: 0,
+      consecutiveLosses: 0,
+      tradesToday: 1,
+      ticksHeld: 4,
+      openTrade: {
+        direction: "UP",
+        entryPrice: 100,
+        stake: 10.01
+      }
+    };
+
+    return processPaperTradeTick(state, 101) === null;
+  })()
+});

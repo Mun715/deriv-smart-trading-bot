@@ -1025,3 +1025,35 @@ window.tests.push({
   }, NaN) === null
 });
 
+window.tests.push({
+  name: "Lifecycle rejects invalid trade direction",
+  passed: processPaperTradeTick({
+    balance: 10,
+    dailyLoss: 0,
+    consecutiveLosses: 0,
+    tradesToday: 0,
+    ticksHeld: 4,
+    openTrade: {
+      direction: "SIDEWAYS",
+      entryPrice: 100,
+      stake: 0.05
+    }
+  }, 101) === null
+});
+
+window.tests.push({
+  name: "Lifecycle rejects invalid entry price",
+  passed: processPaperTradeTick({
+    balance: 10,
+    dailyLoss: 0,
+    consecutiveLosses: 0,
+    tradesToday: 0,
+    ticksHeld: 4,
+    openTrade: {
+      direction: "UP",
+      entryPrice: NaN,
+      stake: 0.05
+    }
+  }, 101) === null
+});
+

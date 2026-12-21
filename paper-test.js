@@ -3,6 +3,10 @@ window.tests = [];
 // No API connection. No real trades.
 
 function simulateFiveTicks(direction, entryPrice, ticks, stake) {
+  if (!Array.isArray(ticks)) {
+    return { status: "INVALID", ticksHeld: 0 };
+  }
+
   if (ticks.length < 5) {
     return {
       status: "WAIT",
@@ -13,40 +17,23 @@ function simulateFiveTicks(direction, entryPrice, ticks, stake) {
   const exitPrice = ticks[4];
 
   const outcome = calculatePaperOutcome(
-  direction,
-  entryPrice,
-  exitPrice,
-  stake
-);
-  function simulateFiveTicks(direction, entryPrice, ticks, stake) {
-  if (ticks.length < 5) {
+    direction,
+    entryPrice,
+    exitPrice,
+    stake
+  );
+
+  if (!outcome) {
     return {
-      status: "WAIT",
-      ticksHeld: ticks.length
+      status: "INVALID",
+      ticksHeld: 5
     };
   }
 
-  const exitPrice = ticks[4];
-
-  const outcome = calculatePaperOutcome(
-  direction,
-  entryPrice,
-  exitPrice,
-  stake
-);
-
   return {
     status: "COMPLETE",
     result: outcome.won ? "WIN" : "LOSS",
-profitOrLoss: outcome.profitOrLoss,
-    ticksHeld: 5
-  };
-}
-
-  return {
-    status: "COMPLETE",
-    result: outcome.won ? "WIN" : "LOSS",
-profitOrLoss: outcome.profitOrLoss,
+    profitOrLoss: outcome.profitOrLoss,
     ticksHeld: 5
   };
 }

@@ -917,3 +917,43 @@ window.tests.push({
   }) === null
 });
 
+window.tests.push({
+  name: "Safety blocks trading after three consecutive losses",
+  passed: calculatePaperSafety(0.05, false, {
+    paperEmergencyStop: false,
+    protectionSettings: {
+      emergency_stop: 0,
+      max_risk_pct: 0.5,
+      max_daily_loss_pct: 2,
+      max_consecutive_losses: 3,
+      max_trades_per_day: 5
+    },
+    paperBalance: 10,
+    paperStartingBalance: 10,
+    paperDailyLoss: 0.10,
+    dailyLimit: 1,
+    paperConsecutiveLosses: 3,
+    paperTradesToday: 2
+  }) === "Consecutive loss limit reached."
+});
+
+window.tests.push({
+  name: "Safety allows trading below consecutive loss limit",
+  passed: calculatePaperSafety(0.05, false, {
+    paperEmergencyStop: false,
+    protectionSettings: {
+      emergency_stop: 0,
+      max_risk_pct: 0.5,
+      max_daily_loss_pct: 2,
+      max_consecutive_losses: 3,
+      max_trades_per_day: 5
+    },
+    paperBalance: 10,
+    paperStartingBalance: 10,
+    paperDailyLoss: 0.10,
+    dailyLimit: 1,
+    paperConsecutiveLosses: 2,
+    paperTradesToday: 2
+  }) === null
+});
+

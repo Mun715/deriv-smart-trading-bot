@@ -1233,3 +1233,22 @@ window.tests.push({
     return processPaperTradeTick(state, -1) === null;
   })()
 });
+window.tests.push({
+  name: "Lifecycle rejects infinite entry price",
+  passed: (() => {
+    const state = {
+      balance: 10,
+      dailyLoss: 0,
+      consecutiveLosses: 0,
+      tradesToday: 1,
+      ticksHeld: 4,
+      openTrade: {
+        direction: "UP",
+        entryPrice: Infinity,
+        stake: 0.05
+      }
+    };
+
+    return processPaperTradeTick(state, 101) === null;
+  })()
+});

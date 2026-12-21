@@ -4,6 +4,7 @@
 function calculatePaperOutcome(direction, entryPrice, exitPrice, stake) {
   if (
     !Number.isFinite(entryPrice) ||
+    entryPrice < 0 ||
     !Number.isFinite(exitPrice) ||
     !Number.isFinite(stake) ||
     stake <= 0 ||

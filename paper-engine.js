@@ -169,6 +169,10 @@ function processPaperTradeTick(state, price) {
     !Number.isFinite(state.ticksHeld) ||
     state.ticksHeld < 0 ||
     !Number.isFinite(state.balance) ||
+    state.balance < 0 ||
+!Number.isFinite(state.openTrade.stake) ||
+state.openTrade.stake <= 0 ||
+state.openTrade.stake > state.balance ||
     !Number.isFinite(state.dailyLoss) ||
     !Number.isFinite(state.consecutiveLosses) ||
     !Number.isFinite(state.tradesToday)

@@ -997,3 +997,31 @@ window.tests.push({
   }) === null
 });
 
+window.tests.push({
+  name: "Lifecycle rejects missing open trade",
+  passed: processPaperTradeTick({
+    balance: 10,
+    dailyLoss: 0,
+    consecutiveLosses: 0,
+    tradesToday: 0,
+    ticksHeld: 0,
+    openTrade: null
+  }, 100) === null
+});
+
+window.tests.push({
+  name: "Lifecycle rejects invalid tick price",
+  passed: processPaperTradeTick({
+    balance: 10,
+    dailyLoss: 0,
+    consecutiveLosses: 0,
+    tradesToday: 0,
+    ticksHeld: 0,
+    openTrade: {
+      direction: "UP",
+      entryPrice: 100,
+      stake: 0.05
+    }
+  }, NaN) === null
+});
+

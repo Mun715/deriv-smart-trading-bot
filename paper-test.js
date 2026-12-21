@@ -1461,3 +1461,22 @@ window.tests.push({
     return processPaperTradeTick(state, 101) === null;
   })()
 });
+window.tests.push({
+  name: "Lifecycle rejects zero paper balance",
+  passed: (() => {
+    const state = {
+      balance: 0,
+      dailyLoss: 0,
+      consecutiveLosses: 0,
+      tradesToday: 1,
+      ticksHeld: 0,
+      openTrade: {
+        direction: "UP",
+        entryPrice: 100,
+        stake: 0.05
+      }
+    };
+
+    return processPaperTradeTick(state, 101) === null;
+  })()
+});

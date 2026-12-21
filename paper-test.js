@@ -1309,3 +1309,22 @@ window.tests.push({
     return processPaperTradeTick(state, 101) === null;
   })()
 });
+window.tests.push({
+  name: "Lifecycle rejects zero stake",
+  passed: (() => {
+    const state = {
+      balance: 10,
+      dailyLoss: 0,
+      consecutiveLosses: 0,
+      tradesToday: 1,
+      ticksHeld: 4,
+      openTrade: {
+        direction: "UP",
+        entryPrice: 100,
+        stake: 0
+      }
+    };
+
+    return processPaperTradeTick(state, 101) === null;
+  })()
+});

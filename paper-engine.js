@@ -178,6 +178,7 @@ state.openTrade.stake > state.balance ||
     !Number.isFinite(state.dailyLoss) ||
     state.dailyLoss < 0 ||
     !Number.isFinite(state.consecutiveLosses) ||
+    state.consecutiveLosses < 0 ||
     !Number.isFinite(state.tradesToday)
   ) {
     return null;

@@ -1480,3 +1480,22 @@ window.tests.push({
     return processPaperTradeTick(state, 101) === null;
   })()
 });
+window.tests.push({
+  name: "Lifecycle rejects negative daily loss",
+  passed: (() => {
+    const state = {
+      balance: 10,
+      dailyLoss: -1,
+      consecutiveLosses: 0,
+      tradesToday: 1,
+      ticksHeld: 0,
+      openTrade: {
+        direction: "UP",
+        entryPrice: 100,
+        stake: 0.05
+      }
+    };
+
+    return processPaperTradeTick(state, 101) === null;
+  })()
+});

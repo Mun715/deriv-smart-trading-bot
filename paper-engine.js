@@ -160,3 +160,62 @@ function preparePaperStateRestore(state, currentDate) {
     date: currentDate
   };
 }
+
+function processPaperTradeTick(state, price) {
+  if (
+    !state ||
+    !state.openTrade ||
+    !Number.isFinite(price) ||
+    !Number.isFinite(state.ticksHeld) ||
+    state.ticksHeld < 0 ||
+    !Number.isFinite(state.balance) ||
+    !Number.isFinite(state.dailyLoss) ||
+    !Number.isFinite(state.consecutiveLosses) ||
+    !Number.isFinite(state.tradesToday)
+  ) {
+    return null;
+  }
+
+  const nextState = {
+    ...state,
+    ticksHeld: state.ticksHeld + 1
+  };
+
+  if (nextState.ticksHeld < 5) {
+    return {
+      state: nextState,
+      completed: false,
+      outcome: null
+    };
+  }
+
+  const outcome = calculatePaperOutcome(
+    state.openTrade.direction,
+    state.openTrade.entryPrice,
+    price,
+    state.openTrade.stake
+  );
+
+  if (!outcome) {
+    return null;
+  }
+
+  nextState.balance += outcome.profitOrLoss;
+
+  if (outcome.status === "WIN") {
+    nextState.consecutiveLosses = 0;
+  } else if (outcome.status === "LOSS") {
+    nextState.dailyLoss += state.openTrade.stake;
+    nextState.consecutiveLosses++;
+  }
+
+  nextState.openTrade = null;
+  nextState.ticksHeld = 0;
+
+  return {
+    state: nextState,
+    completed: true,
+    outcome: outcome
+  };
+}
+

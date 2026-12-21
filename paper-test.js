@@ -726,3 +726,126 @@ window.tests.push({
     simulateFiveTicks("UP", NaN, [101, 102, 103, 104, 105], 0.05)
       .status === "INVALID"
 });
+
+window.tests.push({
+  name: "Paper trade stays open for the first four ticks",
+  passed: (() => {
+    let state = {
+      balance: 10,
+      dailyLoss: 0,
+      consecutiveLosses: 0,
+      tradesToday: 1,
+      ticksHeld: 0,
+      openTrade: {
+        direction: "UP",
+        entryPrice: 100,
+        stake: 0.05
+      }
+    };
+
+    for (let i = 0; i < 4; i++) {
+      const result = processPaperTradeTick(state, 101);
+      if (!result || result.completed) return false;
+      state = result.state;
+    }
+
+    return state.ticksHeld === 4 && state.openTrade !== null;
+  })()
+});
+
+window.tests.push({
+  name: "Paper trade completes on the fifth tick",
+  passed: (() => {
+    let state = {
+      balance: 10,
+      dailyLoss: 0,
+      consecutiveLosses: 0,
+      tradesToday: 1,
+      ticksHeld: 4,
+      openTrade: {
+        direction: "UP",
+        entryPrice: 100,
+        stake: 0.05
+      }
+    };
+
+    const result = processPaperTradeTick(state, 101);
+
+    return result !== null &&
+      result.completed === true &&
+      result.state.openTrade === null &&
+      result.state.ticksHeld === 0;
+  })()
+});
+
+window.tests.push({
+  name: "Winning paper trade updates balance",
+  passed: (() => {
+    const state = {
+      balance: 10,
+      dailyLoss: 0,
+      consecutiveLosses: 2,
+      tradesToday: 1,
+      ticksHeld: 4,
+      openTrade: {
+        direction: "UP",
+        entryPrice: 100,
+        stake: 0.05
+      }
+    };
+
+    const result = processPaperTradeTick(state, 101);
+
+    return result !== null &&
+      result.outcome.status === "WIN" &&
+      result.state.balance === 10.05 &&
+      result.state.consecutiveLosses === 0;
+  })()
+});
+
+window.tests.push({
+  name: "Losing paper trade updates protection counters",
+  passed: (() => {
+    const state = {
+      balance: 10,
+      dailyLoss: 0,
+      consecutiveLosses: 0,
+      tradesToday: 1,
+      ticksHeld: 4,
+      openTrade: {
+        direction: "UP",
+        entryPrice: 100,
+        stake: 0.05
+      }
+    };
+
+    const result = processPaperTradeTick(state, 99);
+
+    return result !== null &&
+      result.outcome.status === "LOSS" &&
+      result.state.balance === 9.95 &&
+      result.state.dailyLoss === 0.05 &&
+      result.state.consecutiveLosses === 1;
+  })()
+});
+
+window.tests.push({
+  name: "Paper trade rejects an invalid price",
+  passed: (() => {
+    const state = {
+      balance: 10,
+      dailyLoss: 0,
+      consecutiveLosses: 0,
+      tradesToday: 1,
+      ticksHeld: 0,
+      openTrade: {
+        direction: "UP",
+        entryPrice: 100,
+        stake: 0.05
+      }
+    };
+
+    return processPaperTradeTick(state, NaN) === null;
+  })()
+});
+

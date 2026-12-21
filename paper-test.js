@@ -1107,3 +1107,35 @@ window.tests.push({
   }, 101) === null
 });
 
+window.tests.push({
+  name: "Lifecycle rejects negative paper balance",
+  passed: processPaperTradeTick({
+    balance: -1,
+    dailyLoss: 0,
+    consecutiveLosses: 0,
+    tradesToday: 1,
+    ticksHeld: 4,
+    openTrade: {
+      direction: "UP",
+      entryPrice: 100,
+      stake: 0.05
+    }
+  }, 101) === null
+});
+
+window.tests.push({
+  name: "Lifecycle rejects stake exceeding paper balance",
+  passed: processPaperTradeTick({
+    balance: 0.02,
+    dailyLoss: 0,
+    consecutiveLosses: 0,
+    tradesToday: 1,
+    ticksHeld: 4,
+    openTrade: {
+      direction: "UP",
+      entryPrice: 100,
+      stake: 0.05
+    }
+  }, 99) === null
+});
+

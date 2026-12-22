@@ -254,3 +254,11 @@ state.openTrade.stake > state.balance ||
   };
 }
 
+// Make engine functions available to the paper tests.
+window.calculatePaperOutcome = calculatePaperOutcome;
+window.calculatePaperSafety = calculatePaperSafety;
+window.serializePaperState = serializePaperState;
+window.restorePaperTradeHistory = restorePaperTradeHistory;
+window.preparePaperStateRestore = preparePaperStateRestore;
+window.processPaperTradeTick = processPaperTradeTick;
+

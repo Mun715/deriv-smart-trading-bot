@@ -1710,3 +1710,17 @@ window.tests.push({
     tradesToday: 0
   }, 101) === null
 });
+window.tests.push({
+  name: "Lifecycle rejects missing tick counter",
+  passed: processPaperTradeTick({
+    balance: 10,
+    dailyLoss: 0,
+    consecutiveLosses: 0,
+    tradesToday: 0,
+    openTrade: {
+      direction: "UP",
+      entryPrice: 100,
+      stake: 0.05
+    }
+  }, 101) === null
+});

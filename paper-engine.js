@@ -27,6 +27,23 @@ function calculatePaperOutcome(direction, entryPrice, exitPrice, stake) {
 }
 
 function calculatePaperSafety(stake, afterTrade, state) {
+    if (!state || typeof state !== "object") {
+    return "Invalid paper trading state.";
+  }
+    if (
+    !Number.isFinite(state.paperBalance) ||
+    state.paperBalance < 0 ||
+    !Number.isFinite(state.paperStartingBalance) ||
+    state.paperStartingBalance <= 0 ||
+    !Number.isFinite(state.paperDailyLoss) ||
+    state.paperDailyLoss < 0 ||
+    !Number.isFinite(state.paperConsecutiveLosses) ||
+    state.paperConsecutiveLosses < 0 ||
+    !Number.isFinite(state.paperTradesToday) ||
+    state.paperTradesToday < 0
+  ) {
+    return "Invalid paper trading values.";
+  }
   if (state.paperEmergencyStop) {
     return "Emergency stop is ON.";
   }

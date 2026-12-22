@@ -1695,3 +1695,18 @@ window.tests.push({
     tradesToday: 0
   }, 101) === null
 });
+window.tests.push({
+  name: "Lifecycle rejects text tick counter",
+  passed: processPaperTradeTick({
+    openTrade: {
+      direction: "UP",
+      entryPrice: 100,
+      stake: 0.05
+    },
+    ticksHeld: "zero",
+    balance: 10,
+    dailyLoss: 0,
+    consecutiveLosses: 0,
+    tradesToday: 0
+  }, 101) === null
+});

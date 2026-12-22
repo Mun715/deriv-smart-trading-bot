@@ -708,8 +708,10 @@ if (paperEmergencyStop) paperTrading = false;
     statusEl.textContent = "Protection error: " + error.message;
   }
 
+
 async function testCapitalProtection() {
   const statusEl = document.getElementById("protectionStatus");
+  const riskStatus = document.getElementById("riskStatus");
 
   if (!statusEl) return;
 
@@ -722,8 +724,14 @@ async function testCapitalProtection() {
     const result = await response.json();
     const checks = result.checks;
 
-    if (!response.ok || !checks) {
+    if (!response.ok || result.success !== true || !checks) {
+      paperTrading = false;
       statusEl.textContent += " | Safety tests not verified.";
+
+      if (riskStatus) {
+        riskStatus.textContent =
+          "Paper trading stopped: safety tests not verified.";
+      }
       return;
     }
 
@@ -742,10 +750,26 @@ async function testCapitalProtection() {
       " | Daily trades: " + (passed[3] ? "PASSED" : "FAILED") +
       " | Risk limit: " + (passed[4] ? "PASSED" : "FAILED");
 
+    if (!passed.every(Boolean)) {
+      paperTrading = false;
+
+      if (riskStatus) {
+        riskStatus.textContent =
+          "Paper trading stopped: one or more safety tests failed.";
+      }
+    }
+
   } catch (error) {
+    paperTrading = false;
     statusEl.textContent += " | Safety tests could not run.";
+
+    if (riskStatus) {
+      riskStatus.textContent =
+        "Paper trading stopped: safety tests could not run.";
+    }
   }
 }
+
 
 // Attach button actions after page loads
 document.addEventListener("DOMContentLoaded", () => {

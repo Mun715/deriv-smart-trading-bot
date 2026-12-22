@@ -1545,3 +1545,18 @@ window.tests.push({
     tradesToday: NaN
   }, 101) === null
 });
+window.tests.push({
+  name: "Lifecycle rejects infinite trade count",
+  passed: processPaperTradeTick({
+    openTrade: {
+      direction: "UP",
+      entryPrice: 100,
+      stake: 0.05
+    },
+    ticksHeld: 0,
+    balance: 10,
+    dailyLoss: 0,
+    consecutiveLosses: 0,
+    tradesToday: Infinity
+  }, 101) === null
+});

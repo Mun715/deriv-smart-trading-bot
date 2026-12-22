@@ -1620,3 +1620,18 @@ window.tests.push({
     tradesToday: 0
   }, 101) === null
 });
+window.tests.push({
+  name: "Lifecycle rejects NaN paper balance",
+  passed: processPaperTradeTick({
+    openTrade: {
+      direction: "UP",
+      entryPrice: 100,
+      stake: 0.05
+    },
+    ticksHeld: 0,
+    balance: NaN,
+    dailyLoss: 0,
+    consecutiveLosses: 0,
+    tradesToday: 0
+  }, 101) === null
+});

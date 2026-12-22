@@ -1724,3 +1724,18 @@ window.tests.push({
     }
   }, 101) === null
 });
+window.tests.push({
+  name: "Lifecycle rejects text daily loss",
+  passed: processPaperTradeTick({
+    ticksHeld: 0,
+    balance: 10,
+    dailyLoss: "zero",
+    consecutiveLosses: 0,
+    tradesToday: 0,
+    openTrade: {
+      direction: "UP",
+      entryPrice: 100,
+      stake: 0.05
+    }
+  }, 101) === null
+});

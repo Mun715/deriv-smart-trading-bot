@@ -160,9 +160,9 @@ function preparePaperStateRestore(state, currentDate) {
     state.startingBalance <= 0 ||
     !Number.isFinite(state.dailyLoss) ||
     state.dailyLoss < 0 ||
-    !Number.isFinite(state.consecutiveLosses) ||
+    !Number.isInteger(state.consecutiveLosses) ||
     state.consecutiveLosses < 0 ||
-    !Number.isFinite(state.tradesToday) ||
+    !Number.isInteger(state.tradesToday) ||
     state.tradesToday < 0
   ) {
     return null;

@@ -26,11 +26,25 @@ function calculatePaperOutcome(direction, entryPrice, exitPrice, stake) {
   };
 }
 
+
 function calculatePaperSafety(stake, afterTrade, state) {
-    if (!state || typeof state !== "object") {
+  if (!state || typeof state !== "object") {
     return "Invalid paper trading state.";
   }
-    if (
+
+  if (state.paperEmergencyStop) {
+    return "Emergency stop is ON.";
+  }
+
+  if (Number(state.protectionSettings?.emergency_stop) === 1) {
+    return "Emergency stop is ON.";
+  }
+
+  if (!state.protectionSettings) {
+    return "Protection settings are not loaded.";
+  }
+
+  if (
     !Number.isFinite(state.paperBalance) ||
     state.paperBalance < 0 ||
     !Number.isFinite(state.paperStartingBalance) ||
@@ -43,17 +57,6 @@ function calculatePaperSafety(stake, afterTrade, state) {
     state.paperTradesToday < 0
   ) {
     return "Invalid paper trading values.";
-  }
-  if (state.paperEmergencyStop) {
-    return "Emergency stop is ON.";
-  }
-
-  if (Number(state.protectionSettings?.emergency_stop) === 1) {
-    return "Emergency stop is ON.";
-  }
-
-  if (!state.protectionSettings) {
-    return "Protection settings are not loaded.";
   }
 
   const settings = state.protectionSettings;
@@ -89,15 +92,15 @@ function calculatePaperSafety(stake, afterTrade, state) {
   }
 
   const backendDailyLimit =
-  state.paperStartingBalance *
-  Number(settings.max_daily_loss_pct) / 100;
+    state.paperStartingBalance *
+    Number(settings.max_daily_loss_pct) / 100;
 
-const userDailyLimit = Number(state.dailyLimit);
+  const userDailyLimit = Number(state.dailyLimit);
 
-const maxDailyLoss =
-  Number.isFinite(userDailyLimit) && userDailyLimit > 0
-    ? Math.min(backendDailyLimit, userDailyLimit)
-    : backendDailyLimit;
+  const maxDailyLoss =
+    Number.isFinite(userDailyLimit) && userDailyLimit > 0
+      ? Math.min(backendDailyLimit, userDailyLimit)
+      : backendDailyLimit;
 
   if (
     (afterTrade ? state.paperDailyLoss : state.paperDailyLoss + stake) >=
@@ -122,6 +125,7 @@ const maxDailyLoss =
 
   return null;
 }
+
 function serializePaperState(state) {
   return JSON.stringify(state);
 }

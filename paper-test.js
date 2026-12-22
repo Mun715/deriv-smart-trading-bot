@@ -1605,3 +1605,18 @@ window.tests.push({
     tradesToday: 0
   }, 101) === null
 });
+window.tests.push({
+  name: "Lifecycle rejects infinite daily loss",
+  passed: processPaperTradeTick({
+    openTrade: {
+      direction: "UP",
+      entryPrice: 100,
+      stake: 0.05
+    },
+    ticksHeld: 0,
+    balance: 10,
+    dailyLoss: Infinity,
+    consecutiveLosses: 0,
+    tradesToday: 0
+  }, 101) === null
+});

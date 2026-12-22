@@ -707,8 +707,7 @@ if (paperEmergencyStop) paperTrading = false;
     paperTrading = false;
     statusEl.textContent = "Protection error: " + error.message;
   }
-
-
+}
 async function testCapitalProtection() {
   const statusEl = document.getElementById("protectionStatus");
   const riskStatus = document.getElementById("riskStatus");

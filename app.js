@@ -696,10 +696,12 @@ if (paperEmergencyStop) paperTrading = false;
       "Emergency stop: " +
       (p.emergency_stop ? "ON" : "OFF");
 
-  } catch (error) {
+    } catch (error) {
+    protectionSettings = null;
+    paperEmergencyStop = true;
+    paperTrading = false;
     statusEl.textContent = "Protection error: " + error.message;
   }
-}
 
 async function testCapitalProtection() {
   const statusEl = document.getElementById("protectionStatus");

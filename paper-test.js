@@ -1521,15 +1521,6 @@ window.tests.push({
   })()
 });
 
-const resultsElement = document.getElementById("results");
-
-const passedCount = window.tests.filter(test => test.passed).length;
-const failedTests = window.tests.filter(test => !test.passed);
-
-resultsElement.textContent =
-  `Passed ${passedCount} of ${window.tests.length}\n` +
-  `Failed: ${failedTests.length}\n` +
-  failedTests.map(test => test.name).join("\n");
 window.tests.push({
   name: "Lifecycle rejects NaN trade count",
   passed: processPaperTradeTick({
@@ -1739,3 +1730,12 @@ window.tests.push({
     }
   }, 101) === null
 });
+const resultsElement = document.getElementById("results");
+
+const passedCount = window.tests.filter(test => test.passed).length;
+const failedTests = window.tests.filter(test => !test.passed);
+
+resultsElement.textContent =
+  `Passed ${passedCount} of ${window.tests.length}\n` +
+  `Failed: ${failedTests.length}\n` +
+  failedTests.map(test => test.name).join("\n");

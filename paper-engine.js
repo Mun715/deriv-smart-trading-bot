@@ -51,10 +51,10 @@ function calculatePaperSafety(stake, afterTrade, state) {
     state.paperStartingBalance <= 0 ||
     !Number.isFinite(state.paperDailyLoss) ||
     state.paperDailyLoss < 0 ||
-    !Number.isInteger(state.paperConsecutiveLosses)
-    state.paperConsecutiveLosses < 0 ||
-    !Number.isInteger(state.paperTradesToday)
-    state.paperTradesToday < 0
+    !Number.isInteger(state.paperConsecutiveLosses) ||
+state.paperConsecutiveLosses < 0 ||
+    !Number.isInteger(state.paperTradesToday) ||
+state.paperTradesToday < 0
   ) {
     return "Invalid paper trading values.";
   }

@@ -552,7 +552,12 @@ function updatePaperTrade(price) {
     openTrade: paperOpenTrade
   }, price);
 
-  if (!result) return;
+  if (!result) {
+  paperTrading = false;
+  document.getElementById("riskStatus").textContent =
+    "Paper trading stopped: invalid trade state.";
+  return;
+}
 
   paperTicksHeld = result.state.ticksHeld;
 

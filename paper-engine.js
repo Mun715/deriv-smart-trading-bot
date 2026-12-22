@@ -166,10 +166,15 @@ function processPaperTradeTick(state, price) {
   if (
     !state ||
     !state.openTrade ||
+    (state.openTrade.direction !== "UP" &&
+ state.openTrade.direction !== "DOWN") ||
+!Number.isFinite(state.openTrade.entryPrice) ||
+state.openTrade.entryPrice <= 0 ||
     !Number.isFinite(price) ||
     price <= 0 ||
-    !Number.isFinite(state.ticksHeld) ||
-    state.ticksHeld < 0 ||
+    !Number.isInteger(state.ticksHeld) ||
+state.ticksHeld < 0 ||
+state.ticksHeld >= 5 ||
     !Number.isFinite(state.balance) ||
     state.balance < 0 ||
 !Number.isFinite(state.openTrade.stake) ||

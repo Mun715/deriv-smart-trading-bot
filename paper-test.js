@@ -1530,3 +1530,18 @@ resultsElement.textContent =
   `Passed ${passedCount} of ${window.tests.length}\n` +
   `Failed: ${failedTests.length}\n` +
   failedTests.map(test => test.name).join("\n");
+window.tests.push({
+  name: "Lifecycle rejects NaN trade count",
+  passed: processPaperTradeTick({
+    openTrade: {
+      direction: "UP",
+      entryPrice: 100,
+      stake: 0.05
+    },
+    ticksHeld: 0,
+    balance: 10,
+    dailyLoss: 0,
+    consecutiveLosses: 0,
+    tradesToday: NaN
+  }, 101) === null
+});

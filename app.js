@@ -508,7 +508,7 @@ function openPaperTrade(signal, price) {
   if (!paperTrading || paperOpenTrade) return;
 
   if (signal !== "UP" && signal !== "DOWN") return;
-  if (!Number.isFinite(price)) return;
+  if (!Number.isFinite(price) || price <= 0) return;
 
   const stake = Number(document.getElementById("stake").value);
   const safetyError = checkPaperTradeSafety(stake);
@@ -537,7 +537,7 @@ function openPaperTrade(signal, price) {
 
 function updatePaperTrade(price) {
   if (!paperTrading || !paperOpenTrade) return;
-  if (!Number.isFinite(price)) return;
+  if (!Number.isFinite(price) || price <= 0) return;
 
   const direction = paperOpenTrade.direction;
   const entryPrice = paperOpenTrade.entryPrice;

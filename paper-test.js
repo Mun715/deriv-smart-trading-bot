@@ -59,6 +59,14 @@ const basicTests = [
     passed: simulateFiveTicks("UP", 100, [99.9, 99.8, 99.7, 99.6, 99], 0.05).result === "LOSS"
   },
   {
+    name: "Five ticks breakeven",
+    passed: simulateFiveTicks(
+      "UP",
+      100,
+      [100.1, 100.2, 100.3, 100.4, 100],
+      0.05
+    ).profitOrLoss === 0
+  },
     name: "Emergency Stop",
     passed: checkMockSafety(0.05, true) === "BLOCKED"
   },

@@ -707,6 +707,7 @@ if (paperEmergencyStop) paperTrading = false;
     paperEmergencyStop = true;
     paperTrading = false;
     statusEl.textContent = "Protection error: " + error.message;
+console.error("Protection loading failed:", error);
   }
 }
 async function testCapitalProtection() {

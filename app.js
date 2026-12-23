@@ -700,7 +700,7 @@ if (paperEmergencyStop) paperTrading = false;
       "Consecutive loss limit: " + p.max_consecutive_losses + "<br>" +
       "Daily trade limit: " + p.max_trades_per_day + "<br>" +
       "Emergency stop: " +
-      (p.emergency_stop ? "ON" : "OFF");
+      (Number(p.emergency_stop) === 1 ? "ON" : "OFF");
 
     } catch (error) {
     protectionSettings = null;

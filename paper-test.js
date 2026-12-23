@@ -1739,6 +1739,25 @@ window.tests.push({
     }
   }, 101) === null
 });
+window.tests.push({
+  name: "Corrupted saved paper state is rejected",
+  passed: (() => {
+    const invalidState = {
+      balance: -10,
+      startingBalance: 10,
+      dailyLoss: 0,
+      consecutiveLosses: 0,
+      tradesToday: 0,
+      tradeHistory: [],
+      date: "2026-12-23"
+    };
+
+    return preparePaperStateRestore(
+      invalidState,
+      "2026-12-23"
+    ) === null;
+  })()
+});
 const resultsElement = document.getElementById("results");
 
 const passedCount = window.tests.filter(test => test.passed).length;

@@ -692,6 +692,7 @@ if (!p || typeof p !== "object") {
 protectionSettings = p;
 
 paperEmergencyStop = Number(p.emergency_stop) === 1;
+console.log("Worker emergency_stop value:", p.emergency_stop);
 
 if (paperEmergencyStop) paperTrading = false;
     statusEl.innerHTML =

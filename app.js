@@ -332,6 +332,7 @@ if (confirmationStatusEl) {
 showSignal(signal);
 if (
   (signal === "UP" || signal === "DOWN") &&
+  confirmationCount >= 3 &&
   signal !== lastProcessedSignal
 ) {
   lastProcessedSignal = signal;

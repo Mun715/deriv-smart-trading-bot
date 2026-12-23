@@ -692,6 +692,14 @@ if (!p || typeof p !== "object") {
 protectionSettings = p;
 
 paperEmergencyStop = Number(p.emergency_stop) === 1;
+    const emergencyDisplay = document.getElementById("emergencyStopDisplay");
+
+if (emergencyDisplay) {
+  emergencyDisplay.innerHTML =
+    "Emergency stop: <b>" +
+    (paperEmergencyStop ? "ON" : "OFF") +
+    "</b>";
+}
 console.log("Worker emergency_stop value:", p.emergency_stop);
     statusEl.innerHTML += "<br>DEBUG Worker value: " + p.emergency_stop;
 

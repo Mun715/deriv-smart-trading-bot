@@ -693,6 +693,7 @@ protectionSettings = p;
 
 paperEmergencyStop = Number(p.emergency_stop) === 1;
 console.log("Worker emergency_stop value:", p.emergency_stop);
+    statusEl.innerHTML += "<br>DEBUG Worker value: " + p.emergency_stop;
 
 if (paperEmergencyStop) paperTrading = false;
     statusEl.innerHTML =

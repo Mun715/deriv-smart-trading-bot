@@ -680,6 +680,33 @@ function startPaperTrading() {
   document.getElementById("pnl").textContent = "Paper P/L: $0.00";
   riskStatus.textContent = "Paper trading enabled. Simulation only.";
 }
+function resumeSavedPaperTrade() {
+  const riskStatus = document.getElementById("riskStatus");
+
+  if (!protectionSettings) {
+    riskStatus.textContent = "STOPPED: Protection settings not loaded.";
+    return;
+  }
+
+  const result = canResumePaperTrading({
+    paperEmergencyStop,
+    protectionSettings,
+    paperBalance,
+    openTrade: paperOpenTrade,
+    ticksHeld: paperTicksHeld
+  });
+
+  if (result !== null) {
+    riskStatus.textContent = "RESUME BLOCKED: " + result;
+    return;
+  }
+
+  paperTrading = true;
+  riskStatus.textContent =
+    "Unfinished paper trade resumed. Simulation only.";
+
+  savePaperState();
+}
 
 async function loadProtectionSettings() {
   const statusEl = document.getElementById("protectionStatus");
@@ -804,6 +831,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const stopButton = document.getElementById("stop");
   const emergencyButton = document.getElementById("halt");
   const paperButton = document.getElementById("paper");
+  const resumeButton = document.getElementById("resumePaper");
   const symbolSelect = document.getElementById("symbol");
 const selectedMarket = document.getElementById("selectedMarket");
 
@@ -837,6 +865,10 @@ if (symbolSelect && selectedMarket) {
   if (paperButton) {
     paperButton.addEventListener("click", startPaperTrading);
   }
+
+  if (resumeButton) {
+  resumeButton.addEventListener("click", resumeSavedPaperTrade);
+}
 
   loadPaperState();
 

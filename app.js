@@ -400,8 +400,7 @@ showStatus("Background scanner stop request succeeded.");
   reconnectTimer = null;
 }
   paperTrading = false;
-paperOpenTrade = null;
-paperTicksHeld = 0;
+savePaperState();
 
   if (marketSocket) {
     marketSocket.onclose = null;
@@ -430,13 +429,20 @@ function savePaperState() {
     dailyLoss: paperDailyLoss,
     consecutiveLosses: paperConsecutiveLosses,
     tradesToday: paperTradesToday,
+    openTrade: paperOpenTrade,
+    ticksHeld: paperTicksHeld,
     tradeHistory: Array.from(
-  document.querySelectorAll("#paperTradeHistory li")
-).map(item => item.textContent),
+      document.querySelectorAll("#paperTradeHistory li")
+    ).map(item => item.textContent),
     date: new Date().toLocaleDateString()
   };
-  localStorage.setItem("paperTradingState", serializePaperState(state));
+
+  localStorage.setItem(
+    "paperTradingState",
+    serializePaperState(state)
+  );
 }
+
 
 function loadPaperState() {
   try {
@@ -444,31 +450,35 @@ function loadPaperState() {
 
     if (!saved) return;
 
-const state = JSON.parse(saved);
+    const state = JSON.parse(saved);
 
-const restored = preparePaperStateRestore(
-  state,
-  new Date().toLocaleDateString()
-);
+    const restored = preparePaperStateRestore(
+      state,
+      new Date().toLocaleDateString()
+    );
 
-if (!restored) return;
-    
-paperBalance = restored.balance;
-paperStartingBalance = restored.startingBalance;
-paperDailyLoss = restored.dailyLoss;
-paperConsecutiveLosses = restored.consecutiveLosses;
-paperTradesToday = restored.tradesToday;
+    if (!restored) return;
+
+    paperBalance = restored.balance;
+    paperStartingBalance = restored.startingBalance;
+    paperDailyLoss = restored.dailyLoss;
+    paperConsecutiveLosses = restored.consecutiveLosses;
+    paperTradesToday = restored.tradesToday;
+
+    // Restore an unfinished paper trade safely.
+    paperOpenTrade = restored.openTrade || null;
+    paperTicksHeld = restored.ticksHeld || 0;
+
     const historyEl = document.getElementById("paperTradeHistory");
 
-restorePaperTradeHistory(restored.tradeHistory, historyEl);
+    restorePaperTradeHistory(restored.tradeHistory, historyEl);
 
     if (state.date !== restored.date) {
-  savePaperState();
-}
+      savePaperState();
+    }
 
+    // Never automatically restart paper trading after a refresh.
     paperTrading = false;
-    paperOpenTrade = null;
-    paperTicksHeld = 0;
 
     document.getElementById("pnl").textContent =
       "Paper P/L: $" +
@@ -478,11 +488,11 @@ restorePaperTradeHistory(restored.tradeHistory, historyEl);
     console.error("Could not restore paper trading state.");
   }
 }
+
 function emergencyStopPaperTrading() {
   paperTrading = false;
   
-  paperOpenTrade = null;
-  paperTicksHeld = 0;
+  
   paperEmergencyStop = true;
 
   const riskStatus = document.getElementById("riskStatus");
@@ -562,7 +572,10 @@ function updatePaperTrade(price) {
 
   paperTicksHeld = result.state.ticksHeld;
 
-  if (!result.completed) return;
+  if (!result.completed) {
+    savePaperState();
+    return;
+}
 
   const outcome = result.outcome;
   const profitOrLoss = outcome.profitOrLoss;
@@ -638,9 +651,11 @@ function startPaperTrading() {
   riskStatus.textContent = "STOPPED: Backend Emergency Stop is ON.";
   return;
 }
-  if (paperStartingBalance > 0) {
+  if (paperStartingBalance > 0 || paperOpenTrade) {
   riskStatus.textContent =
-    "A paper session has already started. Do not restart it.";
+    paperOpenTrade
+      ? "An unfinished paper trade is saved. It must be reviewed before starting a new session."
+      : "A paper session has already started. Do not restart it.";
   return;
 }
 

@@ -14,6 +14,7 @@ const engine = sandbox;
 function makeState(overrides = {}) {
   return {
     balance: 10,
+    startingBalance: 10,
     dailyLoss: 0,
     consecutiveLosses: 0,
     tradesToday: 1,
@@ -23,6 +24,31 @@ function makeState(overrides = {}) {
       entryPrice: 100,
       stake: 0.05
     },
+    ...overrides
+  };
+}
+
+function makeProtection(overrides = {}) {
+  return {
+    emergency_stop: 0,
+    max_risk_pct: 0.5,
+    max_daily_loss_pct: 2,
+    max_consecutive_losses: 3,
+    max_trades_per_day: 5,
+    ...overrides
+  };
+}
+
+function makeSafetyState(overrides = {}) {
+  return {
+    paperEmergencyStop: false,
+    protectionSettings: makeProtection(),
+    paperBalance: 10,
+    paperStartingBalance: 10,
+    paperDailyLoss: 0,
+    paperConsecutiveLosses: 0,
+    paperTradesToday: 0,
+    dailyLimit: 1,
     ...overrides
   };
 }
@@ -40,19 +66,18 @@ test("trade remains open before five ticks", () => {
 
 test("trade completes after five ticks", () => {
   let state = makeState();
+  let result;
 
   for (let i = 0; i < 5; i++) {
-    const result = engine.processPaperTradeTick(state, 101);
+    result = engine.processPaperTradeTick(state, 101);
     assert.ok(result);
     state = result.state;
   }
 
-  assert.equal(resultCompleted(state), true);
+  assert.equal(result.completed, true);
+  assert.equal(state.openTrade, null);
+  assert.equal(state.ticksHeld, 0);
 });
-
-function resultCompleted(state) {
-  return state.openTrade === null && state.ticksHeld === 0;
-}
 
 test("winning UP trade increases balance", () => {
   let state = makeState();
@@ -137,3 +162,249 @@ test("new day resets daily counters", () => {
   assert.equal(result.consecutiveLosses, 0);
   assert.equal(result.tradesToday, 0);
 });
+
+test("zero exit price is rejected", () => {
+  assert.equal(
+    engine.calculatePaperOutcome("UP", 100, 0, 0.05),
+    null
+  );
+});
+
+test("negative exit price is rejected", () => {
+  assert.equal(
+    engine.calculatePaperOutcome("UP", 100, -1, 0.05),
+    null
+  );
+});
+
+test("fifth tick returns a completed winning outcome", () => {
+  let state = makeState();
+  let result;
+
+  for (let i = 0; i < 5; i++) {
+    result = engine.processPaperTradeTick(state, 101);
+    state = result.state;
+  }
+
+  assert.equal(result.completed, true);
+  assert.equal(result.outcome.status, "WIN");
+  assert.equal(result.outcome.profitOrLoss, 0.05);
+});
+
+test("unfinished trade is preserved when serialized and restored", () => {
+  const original = {
+    balance: 10,
+    startingBalance: 10,
+    dailyLoss: 0,
+    consecutiveLosses: 0,
+    tradesToday: 1,
+    ticksHeld: 2,
+    openTrade: {
+      direction: "UP",
+      entryPrice: 100,
+      stake: 0.05
+    },
+    tradeHistory: [],
+    date: "2026-12-25"
+  };
+
+  const saved = engine.serializePaperState(original);
+  const restored = engine.preparePaperStateRestore(
+    JSON.parse(saved),
+    "2026-12-25"
+  );
+
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(restored.openTrade)),
+    original.openTrade
+  );
+  assert.equal(restored.ticksHeld, 2);
+});
+
+test("restored trade resumes from its saved tick count", () => {
+  const restored = engine.preparePaperStateRestore(
+    {
+      balance: 10,
+      startingBalance: 10,
+      dailyLoss: 0,
+      consecutiveLosses: 0,
+      tradesToday: 1,
+      ticksHeld: 2,
+      openTrade: {
+        direction: "UP",
+        entryPrice: 100,
+        stake: 0.05
+      },
+      tradeHistory: [],
+      date: "2026-12-25"
+    },
+    "2026-12-25"
+  );
+
+  assert.ok(restored);
+
+  const result = engine.processPaperTradeTick(restored, 101);
+
+  assert.ok(result);
+  assert.equal(result.state.ticksHeld, 3);
+  assert.equal(result.completed, false);
+});
+
+test("restored trade completes after its remaining ticks", () => {
+  let state = engine.preparePaperStateRestore(
+    {
+      balance: 10,
+      startingBalance: 10,
+      dailyLoss: 0,
+      consecutiveLosses: 0,
+      tradesToday: 1,
+      ticksHeld: 3,
+      openTrade: {
+        direction: "UP",
+        entryPrice: 100,
+        stake: 0.05
+      },
+      tradeHistory: [],
+      date: "2026-12-25"
+    },
+    "2026-12-25"
+  );
+
+  assert.ok(state);
+
+  let result;
+
+  for (let i = 0; i < 2; i++) {
+    result = engine.processPaperTradeTick(state, 101);
+    assert.ok(result);
+    state = result.state;
+  }
+
+  assert.equal(result.completed, true);
+  assert.equal(result.outcome.status, "WIN");
+  assert.equal(state.balance, 10.05);
+});
+
+test("invalid unfinished trade is rejected during restoration", () => {
+  const result = engine.preparePaperStateRestore(
+    {
+      balance: 10,
+      startingBalance: 10,
+      dailyLoss: 0,
+      consecutiveLosses: 0,
+      tradesToday: 1,
+      ticksHeld: 2,
+      openTrade: {
+        direction: "INVALID",
+        entryPrice: 100,
+        stake: 0.05
+      },
+      tradeHistory: [],
+      date: "2026-12-25"
+    },
+    "2026-12-25"
+  );
+
+  assert.equal(result, null);
+});
+
+test("invalid saved tick count is rejected during restoration", () => {
+  const result = engine.preparePaperStateRestore(
+    {
+      balance: 10,
+      startingBalance: 10,
+      dailyLoss: 0,
+      consecutiveLosses: 0,
+      tradesToday: 1,
+      ticksHeld: 5,
+      openTrade: {
+        direction: "UP",
+        entryPrice: 100,
+        stake: 0.05
+      },
+      tradeHistory: [],
+      date: "2026-12-25"
+    },
+    "2026-12-25"
+  );
+
+  assert.equal(result, null);
+});
+
+test("emergency stop ON blocks paper trading", () => {
+  const result = engine.calculatePaperSafety(
+    0.05,
+    false,
+    makeSafetyState({ paperEmergencyStop: true })
+  );
+
+  assert.equal(result, "Emergency stop is ON.");
+});
+
+test("invalid emergency stop setting blocks paper trading", () => {
+  const result = engine.calculatePaperSafety(
+    0.05,
+    false,
+    makeSafetyState({
+      protectionSettings: makeProtection({ emergency_stop: 2 })
+    })
+  );
+
+  assert.notEqual(result, null);
+});
+
+test("stake above maximum risk is blocked", () => {
+  const result = engine.calculatePaperSafety(
+    0.06,
+    false,
+    makeSafetyState()
+  );
+
+  assert.equal(result, "Simulated stake exceeds maximum risk.");
+});
+
+test("daily loss limit is enforced", () => {
+  const result = engine.calculatePaperSafety(
+    0.05,
+    false,
+    makeSafetyState({ paperDailyLoss: 0.15 })
+  );
+
+  assert.equal(result, "Daily loss limit reached.");
+});
+
+test("consecutive loss limit is enforced", () => {
+  const result = engine.calculatePaperSafety(
+    0.05,
+    false,
+    makeSafetyState({ paperConsecutiveLosses: 3 })
+  );
+
+  assert.equal(result, "Consecutive loss limit reached.");
+});
+
+test("daily trade limit is enforced", () => {
+  const result = engine.calculatePaperSafety(
+    0.05,
+    false,
+    makeSafetyState({ paperTradesToday: 5 })
+  );
+
+  assert.equal(result, "Daily trade limit reached.");
+});
+
+test("breakeven trade does not increase daily or consecutive losses", () => {
+  let state = makeState({
+    consecutiveLosses: 1,
+    dailyLoss: 0.05
+  });
+
+  for (let i = 0; i < 5; i++) {
+    state = engine.processPaperTradeTick(state, 100).state;
+  }
+
+  assert.equal(state.balance, 10);
+  assert.equal(state.dailyLoss, 0.05);
+  assert.equal(state.consecutiveLosses, 1);
+});
+

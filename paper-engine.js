@@ -203,10 +203,10 @@ state.openTrade.stake <= 0 ||
 state.openTrade.stake > state.balance ||
     !Number.isFinite(state.dailyLoss) ||
     state.dailyLoss < 0 ||
-    !Number.isFinite(state.consecutiveLosses) ||
-    state.consecutiveLosses < 0 ||
-    !Number.isFinite(state.tradesToday) ||
-    state.tradesToday < 0 
+    !Number.isInteger(state.consecutiveLosses) ||
+state.consecutiveLosses < 0 ||
+!Number.isInteger(state.tradesToday) ||
+state.tradesToday < 0
   ) {
     return null;
   }

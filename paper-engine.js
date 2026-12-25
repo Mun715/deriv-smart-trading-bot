@@ -1,3 +1,4 @@
+
 // Shared paper-trading calculation.
 // Simulation only — never places real trades.
 
@@ -6,6 +7,7 @@ function calculatePaperOutcome(direction, entryPrice, exitPrice, stake) {
     !Number.isFinite(entryPrice) ||
     entryPrice <= 0 ||
     !Number.isFinite(exitPrice) ||
+    exitPrice <= 0 ||
     !Number.isFinite(stake) ||
     stake <= 0 ||
     (direction !== "UP" && direction !== "DOWN")
@@ -20,28 +22,34 @@ function calculatePaperOutcome(direction, entryPrice, exitPrice, stake) {
   const breakeven = exitPrice === entryPrice;
 
   return {
-    won: won,
+    won,
     status: won ? "WIN" : breakeven ? "BREAKEVEN" : "LOSS",
     profitOrLoss: won ? stake : breakeven ? 0 : -stake
   };
 }
-
 
 function calculatePaperSafety(stake, afterTrade, state) {
   if (!state || typeof state !== "object") {
     return "Invalid paper trading state.";
   }
 
-  if (state.paperEmergencyStop) {
-    return "Emergency stop is ON.";
-  }
-
-  if (Number(state.protectionSettings?.emergency_stop) === 1) {
+  if (state.paperEmergencyStop === true) {
     return "Emergency stop is ON.";
   }
 
   if (!state.protectionSettings) {
     return "Protection settings are not loaded.";
+  }
+
+  const settings = state.protectionSettings;
+  const emergencyStop = settings.emergency_stop;
+
+  if (emergencyStop === 1 || emergencyStop === "1") {
+    return "Emergency stop is ON.";
+  }
+
+  if (emergencyStop !== 0 && emergencyStop !== "0") {
+    return "Protection settings are invalid.";
   }
 
   if (
@@ -52,14 +60,12 @@ function calculatePaperSafety(stake, afterTrade, state) {
     !Number.isFinite(state.paperDailyLoss) ||
     state.paperDailyLoss < 0 ||
     !Number.isInteger(state.paperConsecutiveLosses) ||
-state.paperConsecutiveLosses < 0 ||
+    state.paperConsecutiveLosses < 0 ||
     !Number.isInteger(state.paperTradesToday) ||
-state.paperTradesToday < 0
+    state.paperTradesToday < 0
   ) {
     return "Invalid paper trading values.";
   }
-
-  const settings = state.protectionSettings;
 
   const limits = [
     Number(settings.max_risk_pct),
@@ -103,8 +109,9 @@ state.paperTradesToday < 0
       : backendDailyLimit;
 
   if (
-    (afterTrade ? state.paperDailyLoss : state.paperDailyLoss + stake) >=
-    maxDailyLoss
+    (afterTrade
+      ? state.paperDailyLoss
+      : state.paperDailyLoss + stake) >= maxDailyLoss
   ) {
     return "Daily loss limit reached.";
   }
@@ -151,6 +158,7 @@ function restorePaperTradeHistory(history, historyEl) {
 
   return true;
 }
+
 function preparePaperStateRestore(state, currentDate) {
   if (
     !state ||
@@ -168,6 +176,30 @@ function preparePaperStateRestore(state, currentDate) {
     return null;
   }
 
+  const openTrade = state.openTrade ?? null;
+  const ticksHeld = state.ticksHeld ?? 0;
+
+  if (openTrade !== null) {
+    if (
+      typeof openTrade !== "object" ||
+      (openTrade.direction !== "UP" &&
+        openTrade.direction !== "DOWN") ||
+      !Number.isFinite(openTrade.entryPrice) ||
+      openTrade.entryPrice <= 0 ||
+      !Number.isFinite(openTrade.stake) ||
+      openTrade.stake <= 0 ||
+      openTrade.stake > state.balance ||
+      !Number.isInteger(ticksHeld) ||
+      ticksHeld < 0 ||
+      ticksHeld >= 5 ||
+      state.tradesToday < 1
+    ) {
+      return null;
+    }
+  } else if (ticksHeld !== 0) {
+    return null;
+  }
+
   const newDay = state.date !== currentDate;
 
   return {
@@ -176,8 +208,12 @@ function preparePaperStateRestore(state, currentDate) {
     dailyLoss: newDay ? 0 : state.dailyLoss,
     consecutiveLosses: newDay ? 0 : state.consecutiveLosses,
     tradesToday: newDay ? 0 : state.tradesToday,
+    openTrade,
+    ticksHeld,
     tradeHistory: Array.isArray(state.tradeHistory)
-      ? state.tradeHistory.filter(entry => typeof entry === "string").slice(0, 50)
+      ? state.tradeHistory
+          .filter(entry => typeof entry === "string")
+          .slice(0, 50)
       : [],
     date: currentDate
   };
@@ -188,25 +224,25 @@ function processPaperTradeTick(state, price) {
     !state ||
     !state.openTrade ||
     (state.openTrade.direction !== "UP" &&
- state.openTrade.direction !== "DOWN") ||
-!Number.isFinite(state.openTrade.entryPrice) ||
-state.openTrade.entryPrice <= 0 ||
+      state.openTrade.direction !== "DOWN") ||
+    !Number.isFinite(state.openTrade.entryPrice) ||
+    state.openTrade.entryPrice <= 0 ||
     !Number.isFinite(price) ||
     price <= 0 ||
     !Number.isInteger(state.ticksHeld) ||
-state.ticksHeld < 0 ||
-state.ticksHeld >= 5 ||
+    state.ticksHeld < 0 ||
+    state.ticksHeld >= 5 ||
     !Number.isFinite(state.balance) ||
     state.balance < 0 ||
-!Number.isFinite(state.openTrade.stake) ||
-state.openTrade.stake <= 0 ||
-state.openTrade.stake > state.balance ||
+    !Number.isFinite(state.openTrade.stake) ||
+    state.openTrade.stake <= 0 ||
+    state.openTrade.stake > state.balance ||
     !Number.isFinite(state.dailyLoss) ||
     state.dailyLoss < 0 ||
     !Number.isInteger(state.consecutiveLosses) ||
-state.consecutiveLosses < 0 ||
-!Number.isInteger(state.tradesToday) ||
-state.tradesToday < 0
+    state.consecutiveLosses < 0 ||
+    !Number.isInteger(state.tradesToday) ||
+    state.tradesToday < 0
   ) {
     return null;
   }
@@ -250,15 +286,16 @@ state.tradesToday < 0
   return {
     state: nextState,
     completed: true,
-    outcome: outcome
+    outcome
   };
 }
 
-// Make engine functions available to the paper tests.
+// Make engine functions available to the application and tests.
 window.calculatePaperOutcome = calculatePaperOutcome;
 window.calculatePaperSafety = calculatePaperSafety;
 window.serializePaperState = serializePaperState;
 window.restorePaperTradeHistory = restorePaperTradeHistory;
 window.preparePaperStateRestore = preparePaperStateRestore;
 window.processPaperTradeTick = processPaperTradeTick;
+
 

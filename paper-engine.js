@@ -305,29 +305,41 @@ function canResumePaperTrading(state) {
     return "Emergency stop is ON.";
   }
 
-  if (!state.protectionSettings) {
+  const settings = state.protectionSettings;
+
+  if (!settings || typeof settings !== "object") {
     return "Protection settings are not loaded.";
   }
 
   if (
-    state.protectionSettings.emergency_stop === 1 ||
-    state.protectionSettings.emergency_stop === "1"
+    settings.emergency_stop === 1 ||
+    settings.emergency_stop === "1"
   ) {
     return "Emergency stop is ON.";
+  }
+
+  if (
+    settings.emergency_stop !== 0 &&
+    settings.emergency_stop !== "0"
+  ) {
+    return "Protection settings are invalid.";
   }
 
   if (!state.openTrade) {
     return "No unfinished paper trade to resume.";
   }
 
+  const trade = state.openTrade;
+
   if (
-    (state.openTrade.direction !== "UP" &&
-      state.openTrade.direction !== "DOWN") ||
-    !Number.isFinite(state.openTrade.entryPrice) ||
-    state.openTrade.entryPrice <= 0 ||
-    !Number.isFinite(state.openTrade.stake) ||
-    state.openTrade.stake <= 0 ||
-    state.openTrade.stake > state.paperBalance ||
+    (trade.direction !== "UP" && trade.direction !== "DOWN") ||
+    !Number.isFinite(trade.entryPrice) ||
+    trade.entryPrice <= 0 ||
+    !Number.isFinite(trade.stake) ||
+    trade.stake <= 0 ||
+    !Number.isFinite(state.paperBalance) ||
+    state.paperBalance <= 0 ||
+    trade.stake > state.paperBalance ||
     !Number.isInteger(state.ticksHeld) ||
     state.ticksHeld < 0 ||
     state.ticksHeld >= 5
@@ -335,11 +347,18 @@ function canResumePaperTrading(state) {
     return "Invalid unfinished paper trade.";
   }
 
-  return calculatePaperSafety(
-    state.openTrade.stake,
-    true,
-    state
-  );
+  const maxRisk =
+    state.paperBalance * Number(settings.max_risk_pct) / 100;
+
+  if (
+    !Number.isFinite(maxRisk) ||
+    maxRisk <= 0 ||
+    trade.stake > maxRisk
+  ) {
+    return "Simulated stake exceeds maximum risk.";
+  }
+
+  return null;
 }
 window.processPaperTradeTick = processPaperTradeTick;
 

@@ -589,3 +589,29 @@ test("Resume accepts a valid unfinished paper trade", () => {
   assert.equal(result, null);
 });
 
+test("corrupted paper trade history entries are ignored", () => {
+  const result = engine.preparePaperStateRestore(
+    {
+      balance: 10,
+      startingBalance: 10,
+      dailyLoss: 0,
+      consecutiveLosses: 0,
+      tradesToday: 2,
+      tradeHistory: [
+        "WIN | UP | Entry: 100 | Exit: 101",
+        null,
+        123,
+        {},
+        "LOSS | DOWN | Entry: 102 | Exit: 103"
+      ],
+      date: "2026-12-25"
+    },
+    "2026-12-25"
+  );
+
+  assert.deepEqual(result.tradeHistory, [
+    "WIN | UP | Entry: 100 | Exit: 101",
+    "LOSS | DOWN | Entry: 102 | Exit: 103"
+  ]);
+});
+

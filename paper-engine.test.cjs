@@ -494,3 +494,77 @@ test("Startup validator accepts valid settings when emergency stop is OFF", () =
   );
 });
 
+// Saved paper-trade recovery tests
+
+test("Resume blocks when local emergency stop is ON", () => {
+  const result = engine.canResumePaperTrading({
+    paperEmergencyStop: true,
+    protectionSettings: { emergency_stop: 0, max_risk_pct: 0.5 },
+    paperBalance: 10,
+    openTrade: { direction: "UP", entryPrice: 100, stake: 0.05 },
+    ticksHeld: 0
+  });
+
+  assert.equal(result, "Emergency stop is ON.");
+});
+
+test("Resume blocks when backend emergency stop is ON", () => {
+  const result = engine.canResumePaperTrading({
+    paperEmergencyStop: false,
+    protectionSettings: { emergency_stop: 1, max_risk_pct: 0.5 },
+    paperBalance: 10,
+    openTrade: { direction: "UP", entryPrice: 100, stake: 0.05 },
+    ticksHeld: 0
+  });
+
+  assert.equal(result, "Emergency stop is ON.");
+});
+
+test("Resume blocks invalid emergency stop settings", () => {
+  const result = engine.canResumePaperTrading({
+    paperEmergencyStop: false,
+    protectionSettings: { emergency_stop: 2, max_risk_pct: 0.5 },
+    paperBalance: 10,
+    openTrade: { direction: "UP", entryPrice: 100, stake: 0.05 },
+    ticksHeld: 0
+  });
+
+  assert.equal(result, "Protection settings are invalid.");
+});
+
+test("Resume blocks when protection settings are missing", () => {
+  const result = engine.canResumePaperTrading({
+    paperEmergencyStop: false,
+    protectionSettings: null,
+    paperBalance: 10,
+    openTrade: { direction: "UP", entryPrice: 100, stake: 0.05 },
+    ticksHeld: 0
+  });
+
+  assert.equal(result, "Protection settings are not loaded.");
+});
+
+test("Resume blocks when there is no unfinished trade", () => {
+  const result = engine.canResumePaperTrading({
+    paperEmergencyStop: false,
+    protectionSettings: { emergency_stop: 0, max_risk_pct: 0.5 },
+    paperBalance: 10,
+    openTrade: null,
+    ticksHeld: 0
+  });
+
+  assert.equal(result, "No unfinished paper trade to resume.");
+});
+
+test("Resume accepts a valid unfinished paper trade", () => {
+  const result = engine.canResumePaperTrading({
+    paperEmergencyStop: false,
+    protectionSettings: { emergency_stop: 0, max_risk_pct: 0.5 },
+    paperBalance: 10,
+    openTrade: { direction: "UP", entryPrice: 100, stake: 0.05 },
+    ticksHeld: 0
+  });
+
+  assert.equal(result, null);
+});
+

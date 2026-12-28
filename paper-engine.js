@@ -360,6 +360,47 @@ function canResumePaperTrading(state) {
 
   return null;
 }
+
+function validatePaperStartupProtection(
+  paperEmergencyStop,
+  protectionSettings
+) {
+  if (paperEmergencyStop === true) {
+    return "Emergency stop is ON.";
+  }
+
+  if (!protectionSettings || typeof protectionSettings !== "object") {
+    return "Protection settings are not loaded.";
+  }
+
+  const emergencyStop = protectionSettings.emergency_stop;
+
+  if (emergencyStop === 1 || emergencyStop === "1") {
+    return "Emergency stop is ON.";
+  }
+
+  if (emergencyStop !== 0 && emergencyStop !== "0") {
+    return "Protection settings are invalid.";
+  }
+
+  const limits = [
+    protectionSettings.max_risk_pct,
+    protectionSettings.max_daily_loss_pct,
+    protectionSettings.max_consecutive_losses,
+    protectionSettings.max_trades_per_day
+  ];
+
+  if (
+    limits.some(
+      value => !Number.isFinite(Number(value)) || Number(value) <= 0
+    )
+  ) {
+    return "Protection limits are invalid.";
+  }
+
+  return null;
+}
+
 window.processPaperTradeTick = processPaperTradeTick;
 
 

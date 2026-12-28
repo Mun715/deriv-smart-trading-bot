@@ -408,3 +408,89 @@ test("breakeven trade does not increase daily or consecutive losses", () => {
   assert.equal(state.consecutiveLosses, 1);
 });
 
+test("Startup validator blocks local emergency stop", () => {
+  const settings = {
+    emergency_stop: 0,
+    max_risk_pct: 0.5,
+    max_daily_loss_pct: 2,
+    max_consecutive_losses: 3,
+    max_trades_per_day: 5
+  };
+
+  assert.equal(
+    engine.validatePaperStartupProtection(true, settings),
+    "Emergency stop is ON."
+  );
+});
+
+test("Startup validator blocks backend emergency stop", () => {
+  const settings = {
+    emergency_stop: 1,
+    max_risk_pct: 0.5,
+    max_daily_loss_pct: 2,
+    max_consecutive_losses: 3,
+    max_trades_per_day: 5
+  };
+
+  assert.equal(
+    engine.validatePaperStartupProtection(false, settings),
+    "Emergency stop is ON."
+  );
+});
+
+test("Startup validator rejects invalid emergency stop", () => {
+  const settings = {
+    emergency_stop: 2,
+    max_risk_pct: 0.5,
+    max_daily_loss_pct: 2,
+    max_consecutive_losses: 3,
+    max_trades_per_day: 5
+  };
+
+  assert.equal(
+    engine.validatePaperStartupProtection(false, settings),
+    "Protection settings are invalid."
+  );
+});
+
+test("Startup validator rejects missing settings", () => {
+  assert.equal(
+    engine.validatePaperStartupProtection(false, null),
+    "Protection settings are not loaded."
+  );
+});
+
+test("Startup validator rejects invalid protection limits", () => {
+  const invalidValues = [0, -1, "invalid", null];
+
+  for (const value of invalidValues) {
+    const settings = {
+      emergency_stop: 0,
+      max_risk_pct: value,
+      max_daily_loss_pct: 2,
+      max_consecutive_losses: 3,
+      max_trades_per_day: 5
+    };
+
+    assert.equal(
+      engine.validatePaperStartupProtection(false, settings),
+      "Protection limits are invalid."
+    );
+  }
+});
+
+test("Startup validator accepts valid settings when emergency stop is OFF", () => {
+  const settings = {
+    emergency_stop: 0,
+    max_risk_pct: 0.5,
+    max_daily_loss_pct: 2,
+    max_consecutive_losses: 3,
+    max_trades_per_day: 5
+  };
+
+  assert.equal(
+    engine.validatePaperStartupProtection(false, settings),
+    null
+  );
+});
+

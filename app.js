@@ -706,6 +706,7 @@ function resumeSavedPaperTrade() {
     "Unfinished paper trade resumed. Simulation only.";
 
   savePaperState();
+  startScan();
 }
 
 async function loadProtectionSettings() {

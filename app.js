@@ -647,8 +647,31 @@ function startPaperTrading() {
     riskStatus.textContent = "STOPPED: Protection settings not loaded.";
     return;
   }
-  if (Number(protectionSettings.emergency_stop) === 1) {
+  const emergencyStop = protectionSettings.emergency_stop;
+
+if (emergencyStop === 1 || emergencyStop === "1") {
   riskStatus.textContent = "STOPPED: Backend Emergency Stop is ON.";
+  return;
+}
+
+if (emergencyStop !== 0 && emergencyStop !== "0") {
+  riskStatus.textContent = "STOPPED: Protection settings are invalid.";
+  return;
+}
+
+const protectionLimits = [
+  protectionSettings.max_risk_pct,
+  protectionSettings.max_daily_loss_pct,
+  protectionSettings.max_consecutive_losses,
+  protectionSettings.max_trades_per_day
+];
+
+if (
+  protectionLimits.some(
+    limit => !Number.isFinite(Number(limit)) || Number(limit) <= 0
+  )
+) {
+  riskStatus.textContent = "STOPPED: Protection limits are invalid.";
   return;
 }
   if (paperStartingBalance > 0 || paperOpenTrade) {

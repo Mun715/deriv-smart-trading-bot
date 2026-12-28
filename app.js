@@ -687,9 +687,15 @@ function startPaperTrading() {
 }
 function resumeSavedPaperTrade() {
   const riskStatus = document.getElementById("riskStatus");
+  const recoveryStatus = document.getElementById("paperRecoveryStatus");
 
   if (!protectionSettings) {
     riskStatus.textContent = "STOPPED: Protection settings not loaded.";
+
+    if (recoveryStatus) {
+      recoveryStatus.textContent =
+        "Resume blocked: protection settings are not loaded.";
+    }
     return;
   }
 
@@ -703,12 +709,21 @@ function resumeSavedPaperTrade() {
 
   if (result !== null) {
     riskStatus.textContent = "RESUME BLOCKED: " + result;
+
+    if (recoveryStatus) {
+      recoveryStatus.textContent = "Resume blocked: " + result;
+    }
     return;
   }
 
   paperTrading = true;
   riskStatus.textContent =
     "Unfinished paper trade resumed. Simulation only.";
+
+  if (recoveryStatus) {
+    recoveryStatus.textContent =
+      "Unfinished paper trade resumed. Simulation only.";
+  }
 
   savePaperState();
   startScan();

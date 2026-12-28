@@ -144,6 +144,27 @@ test("state restoration rejects fractional counters", () => {
   assert.equal(result, null);
 });
 
+test("paper trade history preserves newest-first order after restoration", () => {
+  const result = engine.preparePaperStateRestore(
+    {
+      balance: 10,
+      startingBalance: 10,
+      dailyLoss: 0,
+      consecutiveLosses: 0,
+      tradesToday: 2,
+      tradeHistory: [
+        "WIN | UP | Entry: 100 | Exit: 101",
+        "LOSS | DOWN | Entry: 102 | Exit: 103"
+      ],
+      date: "2026-12-25"
+    },
+    "2026-12-25"
+  );
+
+  assert.equal(result.tradeHistory[0], "WIN | UP | Entry: 100 | Exit: 101");
+  assert.equal(result.tradeHistory[1], "LOSS | DOWN | Entry: 102 | Exit: 103");
+});
+
 test("new day resets daily counters", () => {
   const result = engine.preparePaperStateRestore(
     {

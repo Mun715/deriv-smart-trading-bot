@@ -615,3 +615,79 @@ test("corrupted paper trade history entries are ignored", () => {
   ]);
 });
 
+test("missing trade history restores as an empty list", () => {
+  const result = engine.preparePaperStateRestore({
+    balance: 10,
+    startingBalance: 10,
+    dailyLoss: 0,
+    consecutiveLosses: 0,
+    tradesToday: 0,
+    date: "2026-12-25"
+  }, "2026-12-25");
+
+  assert.deepEqual(result.tradeHistory, []);
+});
+
+test("null trade history restores as an empty list", () => {
+  const result = engine.preparePaperStateRestore({
+    balance: 10,
+    startingBalance: 10,
+    dailyLoss: 0,
+    consecutiveLosses: 0,
+    tradesToday: 0,
+    tradeHistory: null,
+    date: "2026-12-25"
+  }, "2026-12-25");
+
+  assert.deepEqual(result.tradeHistory, []);
+});
+
+test("non-array trade history restores as an empty list", () => {
+  const result = engine.preparePaperStateRestore({
+    balance: 10,
+    startingBalance: 10,
+    dailyLoss: 0,
+    consecutiveLosses: 0,
+    tradesToday: 0,
+    tradeHistory: "invalid history",
+    date: "2026-12-25"
+  }, "2026-12-25");
+
+  assert.deepEqual(result.tradeHistory, []);
+});
+
+test("empty trade history restores safely", () => {
+  const result = engine.preparePaperStateRestore({
+    balance: 10,
+    startingBalance: 10,
+    dailyLoss: 0,
+    consecutiveLosses: 0,
+    tradesToday: 0,
+    tradeHistory: [],
+    date: "2026-12-25"
+  }, "2026-12-25");
+
+  assert.deepEqual(result.tradeHistory, []);
+});
+
+test("trade history is limited to the newest 50 entries", () => {
+  const history = Array.from(
+    { length: 60 },
+    (_, index) => "Trade " + index
+  );
+
+  const result = engine.preparePaperStateRestore({
+    balance: 10,
+    startingBalance: 10,
+    dailyLoss: 0,
+    consecutiveLosses: 0,
+    tradesToday: 0,
+    tradeHistory: history,
+    date: "2026-12-25"
+  }, "2026-12-25");
+
+  assert.equal(result.tradeHistory.length, 50);
+  assert.equal(result.tradeHistory[0], "Trade 0");
+  assert.equal(result.tradeHistory[49], "Trade 49");
+});
+

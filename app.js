@@ -638,49 +638,24 @@ function updatePaperTrade(price) {
 function startPaperTrading() {
   const riskStatus = document.getElementById("riskStatus");
 
-  if (paperEmergencyStop) {
-    riskStatus.textContent = "STOPPED: Emergency stop is ON.";
+  const startupProtectionError =
+    validatePaperStartupProtection(
+      paperEmergencyStop,
+      protectionSettings
+    );
+
+  if (startupProtectionError) {
+    riskStatus.textContent = "STOPPED: " + startupProtectionError;
     return;
   }
 
-  if (!protectionSettings) {
-    riskStatus.textContent = "STOPPED: Protection settings not loaded.";
-    return;
-  }
-  const emergencyStop = protectionSettings.emergency_stop;
-
-if (emergencyStop === 1 || emergencyStop === "1") {
-  riskStatus.textContent = "STOPPED: Backend Emergency Stop is ON.";
-  return;
-}
-
-if (emergencyStop !== 0 && emergencyStop !== "0") {
-  riskStatus.textContent = "STOPPED: Protection settings are invalid.";
-  return;
-}
-
-const protectionLimits = [
-  protectionSettings.max_risk_pct,
-  protectionSettings.max_daily_loss_pct,
-  protectionSettings.max_consecutive_losses,
-  protectionSettings.max_trades_per_day
-];
-
-if (
-  protectionLimits.some(
-    limit => !Number.isFinite(Number(limit)) || Number(limit) <= 0
-  )
-) {
-  riskStatus.textContent = "STOPPED: Protection limits are invalid.";
-  return;
-}
   if (paperStartingBalance > 0 || paperOpenTrade) {
-  riskStatus.textContent =
-    paperOpenTrade
-      ? "An unfinished paper trade is saved. It must be reviewed before starting a new session."
-      : "A paper session has already started. Do not restart it.";
-  return;
-}
+    riskStatus.textContent =
+      paperOpenTrade
+        ? "An unfinished paper trade is saved. It must be reviewed before starting a new session."
+        : "A paper session has already started. Do not restart it.";
+    return;
+  }
 
   const balance = Number(document.getElementById("balance").value);
 

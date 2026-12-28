@@ -468,6 +468,13 @@ function loadPaperState() {
     // Restore an unfinished paper trade safely.
     paperOpenTrade = restored.openTrade || null;
     paperTicksHeld = restored.ticksHeld || 0;
+    const recoveryStatus = document.getElementById("paperRecoveryStatus");
+
+if (recoveryStatus) {
+  recoveryStatus.textContent = paperOpenTrade
+    ? "Unfinished paper trade saved. Waiting for safety validation before resuming."
+    : "No unfinished paper trade saved.";
+}
 
     const historyEl = document.getElementById("paperTradeHistory");
 

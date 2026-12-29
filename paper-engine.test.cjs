@@ -720,3 +720,25 @@ test("invalid saved entry price is rejected", () => {
   assert.equal(result, null);
 });
 
+test("unfinished trade counts toward the new day's trade limit", () => {
+  const state = makeState();
+
+  state.date = "2026-12-28";
+  state.tradesToday = 3;
+  state.openTrade = {
+    direction: "UP",
+    entryPrice: 100,
+    stake: 0.05
+  };
+  state.ticksHeld = 2;
+
+  const restored = engine.preparePaperStateRestore(
+    state,
+    "2026-12-29"
+  );
+
+  assert.equal(restored.tradesToday, 1);
+  assert.equal(restored.ticksHeld, 2);
+  assert.deepEqual(restored.openTrade, state.openTrade);
+});
+

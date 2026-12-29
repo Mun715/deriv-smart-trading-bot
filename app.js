@@ -7,6 +7,9 @@ let marketSocket = null;
 let stopped = true;
 let prices = [];
 let lastPrice = null;
+let marketDataStale = false;
+let lastMarketTickAt = 0;
+let marketWatchdog = null;
 
 function showStatus(message) {
   const authEl = document.getElementById("authStatus");
@@ -121,10 +124,44 @@ if (!socketUrl.startsWith("wss://api.derivws.com/trading/v1/options/ws/demo?otp=
     showStatus("Connection failed. Check internet or backend.");
   }
 }
+function startMarketWatchdog() {
+  if (marketWatchdog) return;
 
+  if (lastMarketTickAt === 0) {
+    lastMarketTickAt = Date.now();
+  }
+
+  marketWatchdog = setInterval(() => {
+    if (stopped) {
+      clearInterval(marketWatchdog);
+      marketWatchdog = null;
+      return;
+    }
+
+    const secondsSinceLastTick =
+      (Date.now() - lastMarketTickAt) / 1000;
+
+    if (secondsSinceLastTick >= 60 && !marketDataStale) {
+      marketDataStale = true;
+      paperTrading = false;
+
+      const alert = document.getElementById("stalePriceAlert");
+      if (alert) alert.hidden = false;
+
+      const risk = document.getElementById("riskStatus");
+      if (risk) {
+        risk.textContent =
+          "Paper trading stopped: market prices are stale.";
+      }
+
+      showStatus("WARNING: No fresh market prices for 60 seconds.");
+    }
+  }, 1000);
+}
 // Start public market price scanner
 function startScan() {
   stopped = false;
+  startMarketWatchdog();
   if (reconnectTimer) {
   clearTimeout(reconnectTimer);
   reconnectTimer = null;
@@ -204,7 +241,16 @@ showStatus("Symbols received. Starting " + selectedSymbol + " scan...");
 
     if (data.msg_type === "tick" && data.tick) {
       lastPrice = Number(data.tick.quote);
-      prices.push(lastPrice);
+
+if (!Number.isFinite(lastPrice) || lastPrice <= 0) return;
+
+lastMarketTickAt = Date.now();
+marketDataStale = false;
+
+const staleAlert = document.getElementById("stalePriceAlert");
+if (staleAlert) staleAlert.hidden = true;
+
+prices.push(lastPrice);
       updatePaperTrade(lastPrice);
 
       if (prices.length > 20) {
@@ -399,6 +445,16 @@ showStatus("Background scanner stop request succeeded.");
   clearTimeout(reconnectTimer);
   reconnectTimer = null;
 }
+  if (marketWatchdog) {
+  clearInterval(marketWatchdog);
+  marketWatchdog = null;
+}
+
+lastMarketTickAt = 0;
+marketDataStale = false;
+
+const staleAlert = document.getElementById("stalePriceAlert");
+if (staleAlert) staleAlert.hidden = true;
   paperTrading = false;
 savePaperState();
 
@@ -524,6 +580,7 @@ function checkPaperTradeSafety(stake, afterTrade = false) {
 window.checkPaperTradeSafety = checkPaperTradeSafety;
 function openPaperTrade(signal, price) {
   if (!paperTrading || paperOpenTrade) return;
+  if (marketDataStale) return;
 
   if (signal !== "UP" && signal !== "DOWN") return;
   if (!Number.isFinite(price) || price <= 0) return;

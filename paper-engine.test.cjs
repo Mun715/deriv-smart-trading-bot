@@ -691,3 +691,32 @@ test("trade history is limited to the newest 50 entries", () => {
   assert.equal(result.tradeHistory[49], "Trade 49");
 });
 
+test("NaN market price is rejected", () => {
+  const result = engine.processPaperTradeTick(makeState(), NaN);
+  assert.equal(result, null);
+});
+
+test("infinite market price is rejected", () => {
+  const result = engine.processPaperTradeTick(makeState(), Infinity);
+  assert.equal(result, null);
+});
+
+test("zero market price is rejected", () => {
+  const result = engine.processPaperTradeTick(makeState(), 0);
+  assert.equal(result, null);
+});
+
+test("negative market price is rejected", () => {
+  const result = engine.processPaperTradeTick(makeState(), -100);
+  assert.equal(result, null);
+});
+
+test("invalid saved entry price is rejected", () => {
+  const state = makeState();
+  state.openTrade.entryPrice = 0;
+
+  const result = engine.processPaperTradeTick(state, 100.1);
+
+  assert.equal(result, null);
+});
+

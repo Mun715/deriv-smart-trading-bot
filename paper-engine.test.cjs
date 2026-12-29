@@ -444,6 +444,26 @@ test("Startup validator blocks local emergency stop", () => {
   );
 });
 
+test("Startup validator blocks invalid local emergency stop", () => {
+  const settings = {
+    emergency_stop: 0,
+    max_risk_pct: 0.5,
+    max_daily_loss_pct: 2,
+    max_consecutive_losses: 3,
+    max_trades_per_day: 5
+  };
+
+  assert.equal(
+    engine.validatePaperStartupProtection(undefined, settings),
+    "Emergency stop setting is invalid."
+  );
+
+  assert.equal(
+    engine.validatePaperStartupProtection(null, settings),
+    "Emergency stop setting is invalid."
+  );
+});
+
 test("Startup validator blocks backend emergency stop", () => {
   const settings = {
     emergency_stop: 1,

@@ -404,5 +404,6 @@ function validatePaperStartupProtection(
 }
 
 window.processPaperTradeTick = processPaperTradeTick;
+window.validatePaperStartupProtection = validatePaperStartupProtection;
 
 

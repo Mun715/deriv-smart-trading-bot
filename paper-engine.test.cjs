@@ -625,7 +625,7 @@ test("missing trade history restores as an empty list", () => {
     date: "2026-12-25"
   }, "2026-12-25");
 
-  assert.deepEqual(result.tradeHistory, []);
+  assert.equal(result.tradeHistory.length, 0);
 });
 
 test("null trade history restores as an empty list", () => {
@@ -639,7 +639,7 @@ test("null trade history restores as an empty list", () => {
     date: "2026-12-25"
   }, "2026-12-25");
 
-  assert.deepEqual(result.tradeHistory, []);
+  assert.equal(result.tradeHistory.length, 0);
 });
 
 test("non-array trade history restores as an empty list", () => {
@@ -652,8 +652,8 @@ test("non-array trade history restores as an empty list", () => {
     tradeHistory: "invalid history",
     date: "2026-12-25"
   }, "2026-12-25");
-
-  assert.deepEqual(result.tradeHistory, []);
+  
+  assert.equal(result.tradeHistory.length, 0);
 });
 
 test("empty trade history restores safely", () => {

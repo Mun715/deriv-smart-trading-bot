@@ -370,6 +370,9 @@ function validatePaperStartupProtection(
   if (paperEmergencyStop === true) {
     return "Emergency stop is ON.";
   }
+  if (paperEmergencyStop !== false) {
+  return "Emergency stop setting is invalid.";
+}
 
   if (!protectionSettings || typeof protectionSettings !== "object") {
     return "Protection settings are not loaded.";

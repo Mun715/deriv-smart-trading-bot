@@ -207,7 +207,9 @@ function preparePaperStateRestore(state, currentDate) {
     startingBalance: state.startingBalance,
     dailyLoss: newDay ? 0 : state.dailyLoss,
     consecutiveLosses: newDay ? 0 : state.consecutiveLosses,
-    tradesToday: newDay ? 0 : state.tradesToday,
+    tradesToday: newDay
+  ? (openTrade ? 1 : 0)
+  : state.tradesToday,
     openTrade,
     ticksHeld,
     tradeHistory: Array.isArray(state.tradeHistory)

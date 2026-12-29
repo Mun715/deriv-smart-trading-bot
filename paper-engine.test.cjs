@@ -499,6 +499,11 @@ test("Startup validator rejects missing settings", () => {
     engine.validatePaperStartupProtection(false, null),
     "Protection settings are not loaded."
   );
+
+  assert.equal(
+    engine.validatePaperStartupProtection(false, undefined),
+    "Protection settings are not loaded."
+  );
 });
 
 test("Startup validator rejects invalid protection limits", () => {

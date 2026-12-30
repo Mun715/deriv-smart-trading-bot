@@ -27,6 +27,20 @@ function calculatePaperOutcome(direction, entryPrice, exitPrice, stake) {
     profitOrLoss: won ? stake : breakeven ? 0 : -stake
   };
 }
+function isMarketDataStale(lastTickAt, currentTime, staleAfterMs = 60000) {
+  if (
+    !Number.isFinite(lastTickAt) ||
+    !Number.isFinite(currentTime) ||
+    !Number.isFinite(staleAfterMs) ||
+    lastTickAt <= 0 ||
+    currentTime < lastTickAt ||
+    staleAfterMs <= 0
+  ) {
+    return true;
+  }
+
+  return currentTime - lastTickAt >= staleAfterMs;
+}
 
 function calculatePaperSafety(stake, afterTrade, state) {
   if (!state || typeof state !== "object") {
@@ -408,5 +422,5 @@ function validatePaperStartupProtection(
 
 window.processPaperTradeTick = processPaperTradeTick;
 window.validatePaperStartupProtection = validatePaperStartupProtection;
-
+window.isMarketDataStale = isMarketDataStale;
 

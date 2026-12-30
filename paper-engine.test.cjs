@@ -767,3 +767,30 @@ test("unfinished trade counts toward the new day's trade limit", () => {
   assert.deepEqual(restored.openTrade, state.openTrade);
 });
 
+test("market data is fresh before 60 seconds", () => {
+  const result = engine.window.isMarketDataStale(
+    100000,
+    159999
+  );
+
+  assert.equal(result, false);
+});
+
+test("market data is stale at 60 seconds", () => {
+  const result = engine.window.isMarketDataStale(
+    100000,
+    160000
+  );
+
+  assert.equal(result, true);
+});
+
+test("invalid market timestamps are treated as stale", () => {
+  const result = engine.window.isMarketDataStale(
+    0,
+    160000
+  );
+
+  assert.equal(result, true);
+});
+

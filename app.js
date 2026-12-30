@@ -292,22 +292,32 @@ let lastProcessedSignal = "WAIT";
 let confirmationCount = 0;
 let reconnectTimer = null;
 
-function analyze() {
-  if (prices.length < 12) {
-  pendingSignal = "WAIT";
-    lastProcessedSignal = "WAIT";
-  confirmationCount = 0;
-    const confirmationEl = document.getElementById("confirmation");
-if (confirmationEl) confirmationEl.textContent = "0/3";
-    const confirmationStatusEl = document.getElementById("confirmationStatus");
-if (confirmationStatusEl) {
-  confirmationStatusEl.textContent = "Waiting for confirmation";
-}
-  showSignal("SCANNING");
-  return;
-}
 
-  const recent = prices.slice(-12);
+function analyze() {
+  const confirmationEl = document.getElementById("confirmation");
+  const confirmationStatusEl =
+    document.getElementById("confirmationStatus");
+  const marketStatusEl =
+    document.getElementById("marketStatusFilter");
+  const strengthEl = document.getElementById("strength");
+
+  if (prices.length < 20) {
+    pendingSignal = "WAIT";
+    lastProcessedSignal = "WAIT";
+    confirmationCount = 0;
+
+    if (confirmationEl) confirmationEl.textContent = "0/4";
+    if (confirmationStatusEl) {
+      confirmationStatusEl.textContent = "Gathering 20 price observations";
+    }
+
+    showSignal("SCANNING");
+
+    if (strengthEl) strengthEl.textContent = "Gathering data";
+    return;
+  }
+
+  const recent = prices.slice(-20);
 
   let ups = 0;
   let downs = 0;
@@ -322,81 +332,119 @@ if (confirmationStatusEl) {
     totalMovement += Math.abs(change);
   }
 
-  const netMovement = recent[11] - recent[0];
+  const netMovement = recent[19] - recent[0];
+
   const firstHalfAverage =
-  recent.slice(0, 6).reduce((a, b) => a + b, 0) / 6;
+    recent.slice(0, 10).reduce((a, b) => a + b, 0) / 10;
 
-const secondHalfAverage =
-  recent.slice(6, 12).reduce((a, b) => a + b, 0) / 6;
+  const secondHalfAverage =
+    recent.slice(10, 20).reduce((a, b) => a + b, 0) / 10;
 
-const trendDirection =
-  secondHalfAverage > firstHalfAverage ? "UP" :
-  secondHalfAverage < firstHalfAverage ? "DOWN" : "SIDEWAYS";
+  const trendDirection =
+    secondHalfAverage > firstHalfAverage ? "UP" :
+    secondHalfAverage < firstHalfAverage ? "DOWN" :
+    "SIDEWAYS";
 
-  const strength = totalMovement === 0
-    ? 0
-    : Math.abs(netMovement) / totalMovement;
-    const sidewaysMarket = strength < 0.25;
-  const marketStatus = sidewaysMarket ? "SIDEWAYS" : "MOVING";
-  const marketStatusEl = document.getElementById("marketStatusFilter");
+  const strength =
+    totalMovement === 0
+      ? 0
+      : Math.abs(netMovement) / totalMovement;
+
+  const sidewaysMarket = strength < 0.35;
+
+  const marketStatus =
+    sidewaysMarket ? "SIDEWAYS" : "MOVING";
+
   if (marketStatusEl) {
-  marketStatusEl.textContent = marketStatus;
-}
+    marketStatusEl.textContent = marketStatus;
+  }
 
   let signal = "WAIT";
   let strengthText = "Weak";
 
-  if (strength >= 0.7) {
+  if (strength >= 0.80) {
     strengthText = "Strong";
-  } else if (strength >= 0.4) {
+  } else if (strength >= 0.65) {
     strengthText = "Moderate";
   }
 
-  if (!sidewaysMarket && trendDirection === "UP" && ups >= 8 && netMovement > 0 && strength >= 0.50) {
+  // Check the latest five price movements.
+  const latestFive = recent.slice(-6);
+  let recentUps = 0;
+  let recentDowns = 0;
+
+  for (let i = 1; i < latestFive.length; i++) {
+    if (latestFive[i] > latestFive[i - 1]) recentUps++;
+    if (latestFive[i] < latestFive[i - 1]) recentDowns++;
+  }
+
+  const upConditions =
+    !sidewaysMarket &&
+    trendDirection === "UP" &&
+    ups >= 15 &&
+    netMovement > 0 &&
+    strength >= 0.65 &&
+    recentUps >= 4;
+
+  const downConditions =
+    !sidewaysMarket &&
+    trendDirection === "DOWN" &&
+    downs >= 15 &&
+    netMovement < 0 &&
+    strength >= 0.65 &&
+    recentDowns >= 4;
+
+  if (upConditions) {
     signal = "UP";
-  } else if (!sidewaysMarket && trendDirection === "DOWN" && downs >= 8 && netMovement < 0 && strength >= 0.50) {
+  } else if (downConditions) {
     signal = "DOWN";
   }
 
+  // Require four consecutive new market observations.
   if (signal === pendingSignal && signal !== "WAIT") {
-  confirmationCount = Math.min(confirmationCount + 1, 3);
-} else {
-  pendingSignal = signal;
-  confirmationCount = signal === "WAIT" ? 0 : 1;
-}
-if (signal === "WAIT") {
-  lastProcessedSignal = "WAIT";
-}
-  if (signal !== "WAIT" && confirmationCount < 3) {
-  signal = "WAIT";
-}
-const confirmationEl = document.getElementById("confirmation");
-if (confirmationEl) {
-  confirmationEl.textContent = confirmationCount + "/3";
-}
-  const confirmationStatusEl = document.getElementById("confirmationStatus");
-
-if (confirmationStatusEl) {
-  confirmationStatusEl.textContent =
-    confirmationCount >= 3 ? "SIGNAL CONFIRMED" : "Waiting for confirmation";
-}
-showSignal(signal);
-if (
-  (signal === "UP" || signal === "DOWN") &&
-  confirmationCount >= 3 &&
-  signal !== lastProcessedSignal
-) {
-  lastProcessedSignal = signal;
-  openPaperTrade(signal, lastPrice);
-}
-  const strengthEl = document.getElementById("strength");
-  if (strengthEl) {
-    strengthEl.textContent = signal === "SCANNING"
-      ? "Gathering data"
-      : strengthText;
+    confirmationCount = Math.min(confirmationCount + 1, 4);
+  } else {
+    pendingSignal = signal;
+    confirmationCount = signal === "WAIT" ? 0 : 1;
   }
+
+  if (signal === "WAIT") {
+    lastProcessedSignal = "WAIT";
+  }
+
+  if (signal !== "WAIT" && confirmationCount < 4) {
+    signal = "WAIT";
+  }
+
+  if (confirmationEl) {
+    confirmationEl.textContent = confirmationCount + "/4";
+  }
+
+  if (confirmationStatusEl) {
+    confirmationStatusEl.textContent =
+      confirmationCount >= 4
+        ? "SIGNAL CONFIRMED"
+        : "Waiting for confirmation";
+  }
+
+  showSignal(signal);
+
+  if (
+    (signal === "UP" || signal === "DOWN") &&
+    confirmationCount >= 4 &&
+    signal !== lastProcessedSignal
+  ) {
+    lastProcessedSignal = signal;
+    openPaperTrade(signal, lastPrice);
+  }
+
+  if (strengthEl) {
+    strengthEl.textContent = strengthText;
+  }
+
   recordSignalHistory(signal, strengthText);
 }
+
 
 function recordSignalHistory(signal, strengthText) {
   const historyEl = document.getElementById("signalHistory");

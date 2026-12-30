@@ -352,26 +352,33 @@ test("invalid saved tick count is rejected during restoration", () => {
   assert.equal(result, null);
 });
 
-test("emergency stop ON blocks paper trading", () => {
+test("Paper emergency stop ON blocks paper trading", () => {
   const result = engine.calculatePaperSafety(
     0.05,
     false,
     makeSafetyState({ paperEmergencyStop: true })
   );
 
-  assert.equal(result, "Emergency stop is ON.");
+  assert.equal(
+    result,
+    "Paper emergency stop is ON or invalid."
+  );
 });
 
-test("invalid emergency stop setting blocks paper trading", () => {
+test("Invalid paper emergency stop setting blocks paper trading", () => {
   const result = engine.calculatePaperSafety(
     0.05,
     false,
     makeSafetyState({
-      protectionSettings: makeProtection({ emergency_stop: 2 })
+      protectionSettings: makeProtection({
+        emergency_stop: 1,
+        paper_trading_enabled: 1,
+        paper_emergency_stop: 2
+      })
     })
   );
 
-  assert.notEqual(result, null);
+  assert.equal(result, "Paper emergency stop is ON.");
 });
 
 test("stake above maximum risk is blocked", () => {

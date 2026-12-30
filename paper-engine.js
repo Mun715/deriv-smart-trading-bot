@@ -47,8 +47,8 @@ function calculatePaperSafety(stake, afterTrade, state) {
     return "Invalid paper trading state.";
   }
 
-  if (state.paperEmergencyStop === true) {
-    return "Emergency stop is ON.";
+  if (state.paperEmergencyStop !== false) {
+    return "Paper emergency stop is ON or invalid.";
   }
 
   if (!state.protectionSettings) {
@@ -56,13 +56,29 @@ function calculatePaperSafety(stake, afterTrade, state) {
   }
 
   const settings = state.protectionSettings;
-  const emergencyStop = settings.emergency_stop;
 
-  if (emergencyStop === 1 || emergencyStop === "1") {
-    return "Emergency stop is ON.";
+  if (
+    settings.paper_trading_enabled !== 1 &&
+    settings.paper_trading_enabled !== "1"
+  ) {
+    return "Paper trading has not been authorised.";
   }
 
-  if (emergencyStop !== 0 && emergencyStop !== "0") {
+  if (
+    settings.paper_emergency_stop !== 0 &&
+    settings.paper_emergency_stop !== "0"
+  ) {
+    return "Paper emergency stop is ON.";
+  }
+
+  const limits = [
+    Number(settings.max_risk_pct),
+    Number(settings.max_daily_loss_pct),
+    Number(settings.max_consecutive_losses),
+    Number(settings.max_trades_per_day)
+  ];
+
+  if (limits.some(value => !Number.isFinite(value) || value <= 0)) {
     return "Protection settings are invalid.";
   }
 
@@ -79,17 +95,6 @@ function calculatePaperSafety(stake, afterTrade, state) {
     state.paperTradesToday < 0
   ) {
     return "Invalid paper trading values.";
-  }
-
-  const limits = [
-    Number(settings.max_risk_pct),
-    Number(settings.max_daily_loss_pct),
-    Number(settings.max_consecutive_losses),
-    Number(settings.max_trades_per_day)
-  ];
-
-  if (limits.some(value => !Number.isFinite(value) || value <= 0)) {
-    return "Protection settings are invalid.";
   }
 
   if (!Number.isFinite(stake) || stake <= 0) {

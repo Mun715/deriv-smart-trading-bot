@@ -527,76 +527,112 @@ test("Startup validator blocks invalid paper permission", () => {
 
 // Saved paper-trade recovery tests
 
-test("Resume blocks when local emergency stop is ON", () => {
-  const result = engine.canResumePaperTrading({
-    paperEmergencyStop: true,
-    protectionSettings: { emergency_stop: 0, max_risk_pct: 0.5 },
-    paperBalance: 10,
-    openTrade: { direction: "UP", entryPrice: 100, stake: 0.05 },
-    ticksHeld: 0
-  });
+function validResumeSettings(overrides = {}) {
+  return {
+    emergency_stop: 1,
+    paper_trading_enabled: 1,
+    paper_emergency_stop: 0,
+    max_risk_pct: 0.5,
+    max_daily_loss_pct: 2,
+    max_consecutive_losses: 3,
+    max_trades_per_day: 5,
+    ...overrides
+  };
+}
 
-  assert.equal(result, "Emergency stop is ON.");
+function validResumeState(overrides = {}) {
+  return {
+    paperEmergencyStop: false,
+    protectionSettings: validResumeSettings(),
+    paperBalance: 10,
+    openTrade: {
+      direction: "UP",
+      entryPrice: 100,
+      stake: 0.05
+    },
+    ticksHeld: 0,
+    ...overrides
+  };
+}
+
+test("Resume allows recovery while live emergency stop is ON", () => {
+  const result = engine.canResumePaperTrading(
+    validResumeState()
+  );
+
+  assert.equal(result, null);
 });
 
-test("Resume blocks when backend emergency stop is ON", () => {
-  const result = engine.canResumePaperTrading({
-    paperEmergencyStop: false,
-    protectionSettings: { emergency_stop: 1, max_risk_pct: 0.5 },
-    paperBalance: 10,
-    openTrade: { direction: "UP", entryPrice: 100, stake: 0.05 },
-    ticksHeld: 0
-  });
+test("Resume blocks when local paper emergency stop is ON", () => {
+  const result = engine.canResumePaperTrading(
+    validResumeState({ paperEmergencyStop: true })
+  );
 
-  assert.equal(result, "Emergency stop is ON.");
+  assert.equal(
+    result,
+    "Paper emergency stop is ON or invalid."
+  );
 });
 
-test("Resume blocks invalid emergency stop settings", () => {
-  const result = engine.canResumePaperTrading({
-    paperEmergencyStop: false,
-    protectionSettings: { emergency_stop: 2, max_risk_pct: 0.5 },
-    paperBalance: 10,
-    openTrade: { direction: "UP", entryPrice: 100, stake: 0.05 },
-    ticksHeld: 0
-  });
+test("Resume blocks when backend paper emergency stop is ON", () => {
+  const result = engine.canResumePaperTrading(
+    validResumeState({
+      protectionSettings: validResumeSettings({
+        paper_emergency_stop: 1
+      })
+    })
+  );
 
-  assert.equal(result, "Protection settings are invalid.");
+  assert.equal(result, "Paper emergency stop is ON.");
+});
+
+test("Resume blocks when paper trading is not authorised", () => {
+  const result = engine.canResumePaperTrading(
+    validResumeState({
+      protectionSettings: validResumeSettings({
+        paper_trading_enabled: 0
+      })
+    })
+  );
+
+  assert.equal(
+    result,
+    "Paper trading has not been authorised."
+  );
 });
 
 test("Resume blocks when protection settings are missing", () => {
-  const result = engine.canResumePaperTrading({
-    paperEmergencyStop: false,
-    protectionSettings: null,
-    paperBalance: 10,
-    openTrade: { direction: "UP", entryPrice: 100, stake: 0.05 },
-    ticksHeld: 0
-  });
+  const result = engine.canResumePaperTrading(
+    validResumeState({ protectionSettings: null })
+  );
 
-  assert.equal(result, "Protection settings are not loaded.");
+  assert.equal(
+    result,
+    "Protection settings are not loaded."
+  );
 });
 
 test("Resume blocks when there is no unfinished trade", () => {
-  const result = engine.canResumePaperTrading({
-    paperEmergencyStop: false,
-    protectionSettings: { emergency_stop: 0, max_risk_pct: 0.5 },
-    paperBalance: 10,
-    openTrade: null,
-    ticksHeld: 0
-  });
+  const result = engine.canResumePaperTrading(
+    validResumeState({ openTrade: null })
+  );
 
-  assert.equal(result, "No unfinished paper trade to resume.");
+  assert.equal(
+    result,
+    "No unfinished paper trade to resume."
+  );
 });
 
-test("Resume accepts a valid unfinished paper trade", () => {
-  const result = engine.canResumePaperTrading({
-    paperEmergencyStop: false,
-    protectionSettings: { emergency_stop: 0, max_risk_pct: 0.5 },
-    paperBalance: 10,
-    openTrade: { direction: "UP", entryPrice: 100, stake: 0.05 },
-    ticksHeld: 0
-  });
+test("Resume blocks invalid protection limits", () => {
+  const result = engine.canResumePaperTrading(
+    validResumeState({
+      protectionSettings: validResumeSettings({
+        max_risk_pct: 0
+      })
+    })
+  );
 
-  assert.equal(result, null);
+  assert.equal(result, "Protection limits are invalid.");
 });
 
 test("corrupted paper trade history entries are ignored", () => {

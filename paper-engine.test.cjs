@@ -429,68 +429,61 @@ test("breakeven trade does not increase daily or consecutive losses", () => {
   assert.equal(state.consecutiveLosses, 1);
 });
 
-test("Startup validator blocks local emergency stop", () => {
-  const settings = {
-    emergency_stop: 0,
+function validPaperSettings(overrides = {}) {
+  return {
+    emergency_stop: 1,
+    paper_trading_enabled: 1,
+    paper_emergency_stop: 0,
     max_risk_pct: 0.5,
     max_daily_loss_pct: 2,
     max_consecutive_losses: 3,
-    max_trades_per_day: 5
+    max_trades_per_day: 5,
+    ...overrides
   };
+}
+
+test("Paper startup is allowed while live emergency stop remains ON", () => {
+  const settings = validPaperSettings();
+
+  assert.equal(
+    engine.validatePaperStartupProtection(false, settings),
+    null
+  );
+});
+
+test("Startup validator blocks paper permission when disabled", () => {
+  const settings = validPaperSettings({
+    paper_trading_enabled: 0
+  });
+
+  assert.equal(
+    engine.validatePaperStartupProtection(false, settings),
+    "Paper trading has not been authorised."
+  );
+});
+
+test("Startup validator blocks paper emergency stop", () => {
+  const settings = validPaperSettings({
+    paper_emergency_stop: 1
+  });
+
+  assert.equal(
+    engine.validatePaperStartupProtection(false, settings),
+    "Paper emergency stop is ON."
+  );
+});
+
+test("Startup validator blocks invalid local paper emergency stop", () => {
+  const settings = validPaperSettings();
 
   assert.equal(
     engine.validatePaperStartupProtection(true, settings),
-    "Emergency stop is ON."
+    "Paper emergency stop setting is invalid."
   );
-});
-
-test("Startup validator blocks invalid local emergency stop", () => {
-  const settings = {
-    emergency_stop: 0,
-    max_risk_pct: 0.5,
-    max_daily_loss_pct: 2,
-    max_consecutive_losses: 3,
-    max_trades_per_day: 5
-  };
 
   assert.equal(
     engine.validatePaperStartupProtection(undefined, settings),
-    "Emergency stop setting is invalid."
-  );
-
-  assert.equal(
-    engine.validatePaperStartupProtection(null, settings),
-    "Emergency stop setting is invalid."
-  );
-});
-
-test("Startup validator blocks backend emergency stop", () => {
-  const settings = {
-    emergency_stop: 1,
-    max_risk_pct: 0.5,
-    max_daily_loss_pct: 2,
-    max_consecutive_losses: 3,
-    max_trades_per_day: 5
-  };
-
-  assert.equal(
-    engine.validatePaperStartupProtection(false, settings),
-    "Emergency stop is ON."
-  );
-});
-
-test("Startup validator rejects invalid emergency stop", () => {
-  const settings = {
-    emergency_stop: 2,
-    max_risk_pct: 0.5,
-    max_daily_loss_pct: 2,
-    max_consecutive_losses: 3,
-    max_trades_per_day: 5
-  };
-
-  assert.equal(
-    engine.validatePaperStartupProtection(false, settings),
-    "Protection settings are invalid."
+    "Paper emergency stop setting is invalid."
   );
 });
 
@@ -510,13 +503,9 @@ test("Startup validator rejects invalid protection limits", () => {
   const invalidValues = [0, -1, "invalid", null];
 
   for (const value of invalidValues) {
-    const settings = {
-      emergency_stop: 0,
-      max_risk_pct: value,
-      max_daily_loss_pct: 2,
-      max_consecutive_losses: 3,
-      max_trades_per_day: 5
-    };
+    const settings = validPaperSettings({
+      max_risk_pct: value
+    });
 
     assert.equal(
       engine.validatePaperStartupProtection(false, settings),
@@ -525,18 +514,14 @@ test("Startup validator rejects invalid protection limits", () => {
   }
 });
 
-test("Startup validator accepts valid settings when emergency stop is OFF", () => {
-  const settings = {
-    emergency_stop: 0,
-    max_risk_pct: 0.5,
-    max_daily_loss_pct: 2,
-    max_consecutive_losses: 3,
-    max_trades_per_day: 5
-  };
+test("Startup validator blocks invalid paper permission", () => {
+  const settings = validPaperSettings({
+    paper_trading_enabled: 2
+  });
 
   assert.equal(
     engine.validatePaperStartupProtection(false, settings),
-    null
+    "Paper trading has not been authorised."
   );
 });
 

@@ -317,28 +317,43 @@ function canResumePaperTrading(state) {
     return "Invalid paper trading state.";
   }
 
-  if (state.paperEmergencyStop === true) {
-    return "Emergency stop is ON.";
-  }
-
   const settings = state.protectionSettings;
 
   if (!settings || typeof settings !== "object") {
     return "Protection settings are not loaded.";
   }
 
-  if (
-    settings.emergency_stop === 1 ||
-    settings.emergency_stop === "1"
-  ) {
-    return "Emergency stop is ON.";
+  if (state.paperEmergencyStop !== false) {
+    return "Paper emergency stop is ON or invalid.";
   }
 
   if (
-    settings.emergency_stop !== 0 &&
-    settings.emergency_stop !== "0"
+    settings.paper_trading_enabled !== 1 &&
+    settings.paper_trading_enabled !== "1"
   ) {
-    return "Protection settings are invalid.";
+    return "Paper trading has not been authorised.";
+  }
+
+  if (
+    settings.paper_emergency_stop !== 0 &&
+    settings.paper_emergency_stop !== "0"
+  ) {
+    return "Paper emergency stop is ON.";
+  }
+
+  const limits = [
+    settings.max_risk_pct,
+    settings.max_daily_loss_pct,
+    settings.max_consecutive_losses,
+    settings.max_trades_per_day
+  ];
+
+  if (
+    limits.some(
+      value => !Number.isFinite(Number(value)) || Number(value) <= 0
+    )
+  ) {
+    return "Protection limits are invalid.";
   }
 
   if (!state.openTrade) {

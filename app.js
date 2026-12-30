@@ -820,38 +820,64 @@ async function loadProtectionSettings() {
 
     const p = result.protection;
 
-if (!p || typeof p !== "object") {
-  throw new Error("Invalid protection settings.");
-}
+    if (!p || typeof p !== "object") {
+      throw new Error("Invalid protection settings.");
+    }
 
-protectionSettings = p;
+    protectionSettings = p;
 
-paperEmergencyStop = Number(p.emergency_stop) === 1;
-    const emergencyDisplay = document.getElementById("emergencyStopDisplay");
+    // Keep the live emergency stop separate.
+    const liveEmergencyStop = Number(p.emergency_stop) === 1;
 
-if (emergencyDisplay) {
-  emergencyDisplay.innerHTML =
-    "Emergency stop: <b>" +
-    (paperEmergencyStop ? "ON" : "OFF") +
-    "</b>";
-}
-console.log("Worker emergency_stop value:", p.emergency_stop);
+    // Read the paper-specific emergency stop.
+    paperEmergencyStop = Number(p.paper_emergency_stop) === 1;
 
-if (paperEmergencyStop) paperTrading = false;
+    if (
+      ![0, 1].includes(Number(p.emergency_stop)) ||
+      ![0, 1].includes(Number(p.paper_emergency_stop)) ||
+      ![0, 1].includes(Number(p.paper_trading_enabled))
+    ) {
+      throw new Error("Invalid emergency stop or paper permission settings.");
+    }
+
+    const emergencyDisplay =
+      document.getElementById("emergencyStopDisplay");
+
+    if (emergencyDisplay) {
+      emergencyDisplay.innerHTML =
+        "Live emergency stop: <b>" +
+        (liveEmergencyStop ? "ON" : "OFF") +
+        "</b><br>" +
+        "Paper emergency stop: <b>" +
+        (paperEmergencyStop ? "ON" : "OFF") +
+        "</b>";
+    }
+
+    if (
+      paperEmergencyStop ||
+      Number(p.paper_trading_enabled) !== 1
+    ) {
+      paperTrading = false;
+    }
+
     statusEl.innerHTML =
       "Risk per trade: " + p.max_risk_pct + "%<br>" +
       "Daily loss limit: " + p.max_daily_loss_pct + "%<br>" +
       "Consecutive loss limit: " + p.max_consecutive_losses + "<br>" +
       "Daily trade limit: " + p.max_trades_per_day + "<br>" +
-      "Emergency stop: " +
-      (Number(p.emergency_stop) === 1 ? "ON" : "OFF");
+      "Live emergency stop: " + (liveEmergencyStop ? "ON" : "OFF") + "<br>" +
+      "Paper emergency stop: " + (paperEmergencyStop ? "ON" : "OFF") + "<br>" +
+      "Paper permission: " +
+      (Number(p.paper_trading_enabled) === 1 ? "AUTHORISED" : "DISABLED");
 
-    } catch (error) {
+  } catch (error) {
     protectionSettings = null;
     paperEmergencyStop = true;
     paperTrading = false;
+
     statusEl.textContent = "Protection error: " + error.message;
-console.error("Protection loading failed:", error);
+
+    console.error("Protection loading failed:", error);
   }
 }
 async function testCapitalProtection() {

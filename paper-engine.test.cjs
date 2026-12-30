@@ -30,7 +30,9 @@ function makeState(overrides = {}) {
 
 function makeProtection(overrides = {}) {
   return {
-    emergency_stop: 0,
+    emergency_stop: 1,
+    paper_trading_enabled: 1,
+    paper_emergency_stop: 0,
     max_risk_pct: 0.5,
     max_daily_loss_pct: 2,
     max_consecutive_losses: 3,

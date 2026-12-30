@@ -381,25 +381,26 @@ function validatePaperStartupProtection(
   paperEmergencyStop,
   protectionSettings
 ) {
-  if (paperEmergencyStop === true) {
-    return "Emergency stop is ON.";
-  }
-  if (paperEmergencyStop !== false) {
-  return "Emergency stop setting is invalid.";
-}
-
   if (!protectionSettings || typeof protectionSettings !== "object") {
     return "Protection settings are not loaded.";
   }
 
-  const emergencyStop = protectionSettings.emergency_stop;
-
-  if (emergencyStop === 1 || emergencyStop === "1") {
-    return "Emergency stop is ON.";
+  if (
+    protectionSettings.paper_trading_enabled !== 1 &&
+    protectionSettings.paper_trading_enabled !== "1"
+  ) {
+    return "Paper trading has not been authorised.";
   }
 
-  if (emergencyStop !== 0 && emergencyStop !== "0") {
-    return "Protection settings are invalid.";
+  if (
+    protectionSettings.paper_emergency_stop !== 0 &&
+    protectionSettings.paper_emergency_stop !== "0"
+  ) {
+    return "Paper emergency stop is ON.";
+  }
+
+  if (paperEmergencyStop !== false) {
+    return "Paper emergency stop setting is invalid.";
   }
 
   const limits = [

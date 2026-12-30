@@ -138,10 +138,12 @@ function startMarketWatchdog() {
       return;
     }
 
-    const secondsSinceLastTick =
-      (Date.now() - lastMarketTickAt) / 1000;
+    const stale = window.isMarketDataStale(
+  lastMarketTickAt,
+  Date.now()
+);
 
-    if (secondsSinceLastTick >= 60 && !marketDataStale) {
+    if (stale && !marketDataStale) {
       marketDataStale = true;
       paperTrading = false;
 

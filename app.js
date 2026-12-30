@@ -245,7 +245,10 @@ showStatus("Symbols received. Starting " + selectedSymbol + " scan...");
 if (!Number.isFinite(lastPrice) || lastPrice <= 0) return;
 
 lastMarketTickAt = Date.now();
-marketDataStale = false;
+if (marketDataStale) {
+  marketDataStale = false;
+  showStatus("Fresh market prices restored. Paper trading remains disabled until manually restarted.");
+}
 
 const staleAlert = document.getElementById("stalePriceAlert");
 if (staleAlert) staleAlert.hidden = true;
@@ -701,6 +704,11 @@ function updatePaperTrade(price) {
 
 function startPaperTrading() {
   const riskStatus = document.getElementById("riskStatus");
+    if (marketDataStale) {
+    riskStatus.textContent =
+      "STOPPED: Waiting for fresh market prices.";
+    return;
+  }
 
   const startupProtectionError =
     validatePaperStartupProtection(
@@ -744,6 +752,11 @@ function startPaperTrading() {
 }
 function resumeSavedPaperTrade() {
   const riskStatus = document.getElementById("riskStatus");
+    if (marketDataStale) {
+    riskStatus.textContent =
+      "RESUME BLOCKED: Waiting for fresh market prices.";
+    return;
+  }
   const recoveryStatus = document.getElementById("paperRecoveryStatus");
 
   if (!protectionSettings) {

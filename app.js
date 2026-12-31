@@ -286,9 +286,18 @@ prices.push(lastPrice);
     }
   };
 
-  marketSocket.onerror = () => {
-    showStatus("Scanner WebSocket error. Check internet and try again.");
-  };
+  marketSocket.onerror = (event) => {
+  console.error("Market WebSocket error:", event);
+
+  const diagnostics = document.getElementById("connectionDiagnostics");
+
+  if (diagnostics) {
+    diagnostics.textContent =
+      "WebSocket error occurred. Waiting for connection close details...";
+  }
+
+  showStatus("Scanner WebSocket error. Waiting for disconnect details...");
+};
 
   
 marketSocket.onclose = (event) => {

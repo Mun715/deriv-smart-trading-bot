@@ -186,14 +186,29 @@ confirmationCount = 0;
 
   marketSocket = new WebSocket(PUBLIC_WS);
 
-  marketSocket.onopen = () => {
-    showStatus("Scanner connected. Requesting market symbols...");
+  
+marketSocket.onopen = () => {
+  if (marketPingTimer) {
+    clearInterval(marketPingTimer);
+  }
 
-    marketSocket.send(JSON.stringify({
-      active_symbols: "brief",
-      req_id: 1
-    }));
-  };
+  marketPingTimer = setInterval(() => {
+    if (
+      marketSocket &&
+      marketSocket.readyState === WebSocket.OPEN
+    ) {
+      marketSocket.send(JSON.stringify({ ping: 1 }));
+    }
+  }, 30000);
+
+  showStatus("Scanner connected. Requesting market symbols...");
+
+  marketSocket.send(JSON.stringify({
+    active_symbols: "brief",
+    req_id: 1
+  }));
+};
+
 
   marketSocket.onmessage = event => {
     let data;
@@ -275,7 +290,13 @@ prices.push(lastPrice);
     showStatus("Scanner WebSocket error. Check internet and try again.");
   };
 
-  marketSocket.onclose = () => {
+  
+marketSocket.onclose = () => {
+  if (marketPingTimer) {
+    clearInterval(marketPingTimer);
+    marketPingTimer = null;
+  }
+
   if (!stopped) {
     showStatus("Scanner disconnected. Reconnecting in 5 seconds...");
 
@@ -286,6 +307,7 @@ prices.push(lastPrice);
     }, 5000);
   }
 };
+
 }
 let pendingSignal = "WAIT";
 let lastProcessedSignal = "WAIT";
@@ -501,6 +523,10 @@ showStatus("Background scanner stop request succeeded.");
   if (marketWatchdog) {
   clearInterval(marketWatchdog);
   marketWatchdog = null;
+}
+  if (marketPingTimer) {
+  clearInterval(marketPingTimer);
+  marketPingTimer = null;
 }
 
 lastMarketTickAt = 0;

@@ -185,9 +185,23 @@ confirmationCount = 0;
   }
 
   marketSocket = new WebSocket(PUBLIC_WS);
+  const diagnostics = document.getElementById("connectionDiagnostics");
+
+if (diagnostics) {
+  diagnostics.textContent =
+    "WebSocket created. Waiting for connection...";
+}
+
+console.log("WebSocket created:", PUBLIC_WS);
 
   
 marketSocket.onopen = () => {
+  const diagnostics = document.getElementById("connectionDiagnostics");
+
+if (diagnostics) {
+  diagnostics.textContent =
+    "SUCCESS: WebSocket connection opened.";
+}
   if (marketPingTimer) {
     clearInterval(marketPingTimer);
   }
@@ -293,7 +307,9 @@ prices.push(lastPrice);
 
   if (diagnostics) {
     diagnostics.textContent =
-      "WebSocket error occurred. Waiting for connection close details...";
+  "WebSocket error. Ready state: " +
+  marketSocket.readyState +
+  ". Waiting for close details...";
   }
 
   showStatus("Scanner WebSocket error. Waiting for disconnect details...");

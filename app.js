@@ -295,6 +295,14 @@ marketSocket.onclose = (event) => {
   console.log("WebSocket close code:", event.code);
 console.log("WebSocket close reason:", event.reason);
 console.log("Was connection clean:", event.wasClean);
+  const diagnostics = document.getElementById("connectionDiagnostics");
+
+if (diagnostics) {
+  diagnostics.textContent =
+    "Close code: " + event.code +
+    " | Reason: " + (event.reason || "Not provided") +
+    " | Clean: " + event.wasClean;
+}
   if (marketPingTimer) {
     clearInterval(marketPingTimer);
     marketPingTimer = null;

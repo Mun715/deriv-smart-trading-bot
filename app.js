@@ -291,7 +291,10 @@ prices.push(lastPrice);
   };
 
   
-marketSocket.onclose = () => {
+marketSocket.onclose = (event) => {
+  console.log("WebSocket close code:", event.code);
+console.log("WebSocket close reason:", event.reason);
+console.log("Was connection clean:", event.wasClean);
   if (marketPingTimer) {
     clearInterval(marketPingTimer);
     marketPingTimer = null;

@@ -349,6 +349,7 @@ let pendingSignal = "WAIT";
 let lastProcessedSignal = "WAIT";
 let confirmationCount = 0;
 let reconnectTimer = null;
+let marketPingTimer = null;
 
 
 function analyze() {

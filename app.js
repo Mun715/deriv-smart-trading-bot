@@ -605,7 +605,7 @@ const paperSafety = window.createPaperSafety({
     paperEmergencyStop = true;
     const status = document.getElementById("riskStatus");
     if (status) status.textContent = reason + " Paper trading is disabled.";
-    if (typeof stopBot === "function") stopBot();
+    // Paper ticks are ignored immediately; scanner controls remain independent.
   }
 });
 
@@ -739,7 +739,7 @@ function openPaperTrade(signal, price) {
   paperTicksHeld = 0;
   paperTradesToday++;
 
-  savePaperState();
+  if (!savePaperState()) return;
 
   document.getElementById("riskStatus").textContent =
     "Simulated " + signal + " trade opened.";
@@ -772,7 +772,7 @@ function updatePaperTrade(price) {
   paperTicksHeld = result.state.ticksHeld;
 
   if (!result.completed) {
-    savePaperState();
+    if (!savePaperState()) return;
     return;
 }
 
@@ -820,7 +820,7 @@ function updatePaperTrade(price) {
     "Paper P/L: $" +
     (paperBalance - paperStartingBalance).toFixed(2);
 
-  savePaperState();
+  if (!savePaperState()) return;
 
   const safetyError = checkPaperTradeSafety(stake, true);
 
@@ -844,7 +844,7 @@ function startPaperTrading() {
 
   const startupProtectionError =
     validatePaperStartupProtection(
-      paperEmergencyStop: paperEmergencyStop || paperSafety.isStopped(),
+      paperEmergencyStop || paperSafety.isStopped(),
       protectionSettings
     );
 
@@ -905,7 +905,7 @@ function resumeSavedPaperTrade() {
   }
 
   const result = canResumePaperTrading({
-    paperEmergencyStop,
+    paperEmergencyStop: paperEmergencyStop || paperSafety.isStopped(),
     protectionSettings,
     paperBalance,
     openTrade: paperOpenTrade,

@@ -593,6 +593,22 @@ let paperOpenTrade = null;
 let paperTicksHeld = 0;
 let paperEmergencyStop = false;
 let protectionSettings = null;
+
+const paperSafety = window.createPaperSafety({
+  storage: window.localStorage,
+  eventTarget: window,
+  channelFactory: name => typeof BroadcastChannel === "function"
+    ? new BroadcastChannel(name)
+    : null,
+  onStop: reason => {
+    paperTrading = false;
+    paperEmergencyStop = true;
+    const status = document.getElementById("riskStatus");
+    if (status) status.textContent = reason + " Paper trading is disabled.";
+    if (typeof stopBot === "function") stopBot();
+  }
+});
+
 function savePaperState() {
   const state = {
     balance: paperBalance,
@@ -608,16 +624,19 @@ function savePaperState() {
     date: new Date().toLocaleDateString()
   };
 
-  localStorage.setItem(
-    "paperTradingState",
-    serializePaperState(state)
-  );
+  const saved = paperSafety.saveState(serializePaperState(state));
+  if (!saved) {
+    paperTrading = false;
+    return false;
+  }
+  return true;
 }
 
 
 function loadPaperState() {
   try {
-    const saved = localStorage.getItem("paperTradingState");
+    const saved = paperSafety.readState();
+    if (paperSafety.isStopped()) return;
 
     if (!saved) return;
 
@@ -672,6 +691,7 @@ function emergencyStopPaperTrading() {
   
   
   paperEmergencyStop = true;
+  paperSafety.latchEmergencyStop("Emergency stop activated.");
 
   const riskStatus = document.getElementById("riskStatus");
   if (riskStatus) {
@@ -682,7 +702,7 @@ function emergencyStopPaperTrading() {
 }
 function checkPaperTradeSafety(stake, afterTrade = false) {
   return calculatePaperSafety(stake, afterTrade, {
-    paperEmergencyStop,
+    paperEmergencyStop: paperEmergencyStop || paperSafety.isStopped(),
     protectionSettings,
     paperBalance,
     paperStartingBalance,
@@ -824,7 +844,7 @@ function startPaperTrading() {
 
   const startupProtectionError =
     validatePaperStartupProtection(
-      paperEmergencyStop,
+      paperEmergencyStop: paperEmergencyStop || paperSafety.isStopped(),
       protectionSettings
     );
 
@@ -857,7 +877,10 @@ function startPaperTrading() {
   paperTicksHeld = 0;
   paperTrading = true;
 
-  savePaperState();
+  if (!savePaperState()) {
+    riskStatus.textContent = "STOPPED: Paper state could not be saved. Emergency stop is active.";
+    return;
+  }
 
   document.getElementById("pnl").textContent = "Paper P/L: $0.00";
   riskStatus.textContent = "Paper trading enabled. Simulation only.";
@@ -907,7 +930,11 @@ function resumeSavedPaperTrade() {
       "Unfinished paper trade resumed. Simulation only.";
   }
 
-  savePaperState();
+  if (!savePaperState()) {
+    paperTrading = false;
+    riskStatus.textContent = "RESUME BLOCKED: Paper state could not be saved.";
+    return;
+  }
   startScan();
 }
 
@@ -940,7 +967,7 @@ async function loadProtectionSettings() {
     const liveEmergencyStop = Number(p.emergency_stop) === 1;
 
     // Read the paper-specific emergency stop.
-    paperEmergencyStop = Number(p.paper_emergency_stop) === 1;
+    paperEmergencyStop = Number(p.paper_emergency_stop) === 1 || paperSafety.isStopped();
 
     if (
       ![0, 1].includes(Number(p.emergency_stop)) ||

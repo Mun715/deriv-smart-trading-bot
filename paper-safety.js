@@ -83,7 +83,7 @@
     }
 
     function handleStorage(event) {
-      if (!event || event.key === STOP_KEY && event.newValue === "1" || event.key === null) {
+      if (!event || event.key === STOP_KEY && event.newValue !== "0" || event.key === null) {
         notifyStop("Emergency stop activated in another tab or storage changed.");
       }
     }

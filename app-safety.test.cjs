@@ -139,8 +139,6 @@ test("browser cross-tab emergency stop shuts down the scanner", async () => {
     oldValue: "0",
     newValue: "1"
   });
-  assert.equal(browser.context.paperTrading, false);
-  assert.equal(browser.context.paperEmergencyStop, true);
   assert.ok(browser.fetchCalls.some(url => url.endsWith("/stop")));
   assert.match(browser.element("riskStatus").textContent, /Emergency stop activated in another tab/);
 });

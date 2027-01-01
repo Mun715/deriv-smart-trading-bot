@@ -88,6 +88,14 @@ test("broadcast stop from another tab latches local instance", () => {
   assert.equal(safety.isStopped(), true);
 });
 
+test("removing only the emergency stop key in another tab fails closed", () => {
+  const storage = memoryStorage();
+  const events = eventTarget();
+  const safety = createPaperSafety({ storage, eventTarget: events });
+  events.emit("storage", { key: STOP_KEY, oldValue: "0", newValue: null });
+  assert.equal(safety.isStopped(), true);
+});
+
 test("storage clear event fails closed", () => {
   const storage = memoryStorage();
   const events = eventTarget();

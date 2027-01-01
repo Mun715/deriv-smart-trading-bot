@@ -594,20 +594,47 @@ let paperTicksHeld = 0;
 let paperEmergencyStop = false;
 let protectionSettings = null;
 
-const paperSafety = window.createPaperSafety({
-  storage: window.localStorage,
-  eventTarget: window,
-  channelFactory: name => typeof BroadcastChannel === "function"
-    ? new BroadcastChannel(name)
-    : null,
-  onStop: reason => {
-    paperTrading = false;
+let paperSafety = null;
+
+function initializePaperSafety() {
+  let safetyStorage = null;
+  try { safetyStorage = window.localStorage; } catch (_) {}
+  try {
+    paperSafety = window.createPaperSafety({
+      storage: safetyStorage,
+      eventTarget: window,
+      channelFactory: name =>
+        typeof BroadcastChannel === "function" ? new BroadcastChannel(name) : null,
+      onStop: reason => {
+        paperTrading = false;
+        paperEmergencyStop = true;
+        stopped = true;
+        if (reconnectTimer) {
+          clearTimeout(reconnectTimer);
+          reconnectTimer = null;
+        }
+        if (marketSocket) {
+          marketSocket.onclose = null;
+          try { marketSocket.close(); } catch (_) {}
+          marketSocket = null;
+        }
+        const status = document.getElementById("riskStatus");
+        if (status) status.textContent = reason + " Paper trading is disabled.";
+        try {
+          fetch(BACKGROUND_SCANNER + "/stop", { method: "POST" }).catch(() => {});
+        } catch (_) {}
+      }
+    });
+    if (paperSafety.isStopped()) {
+      paperEmergencyStop = true;
+      paperTrading = false;
+    }
+  } catch (_) {
+    paperSafety = null;
     paperEmergencyStop = true;
-    const status = document.getElementById("riskStatus");
-    if (status) status.textContent = reason + " Paper trading is disabled.";
-    // Paper ticks are ignored immediately; scanner controls remain independent.
+    paperTrading = false;
   }
-});
+}
 
 function savePaperState() {
   const state = {
@@ -624,9 +651,15 @@ function savePaperState() {
     date: new Date().toLocaleDateString()
   };
 
+  if (!paperSafety || paperSafety.isStopped()) {
+    paperTrading = false;
+    paperEmergencyStop = true;
+    return false;
+  }
   const saved = paperSafety.saveState(serializePaperState(state));
   if (!saved) {
     paperTrading = false;
+    paperEmergencyStop = true;
     return false;
   }
   return true;
@@ -635,8 +668,17 @@ function savePaperState() {
 
 function loadPaperState() {
   try {
+    if (!paperSafety) {
+      paperEmergencyStop = true;
+      paperTrading = false;
+      return;
+    }
     const saved = paperSafety.readState();
-    if (paperSafety.isStopped()) return;
+    if (paperSafety.isStopped()) {
+      paperEmergencyStop = true;
+      paperTrading = false;
+      return;
+    }
 
     if (!saved) return;
 
@@ -691,7 +733,7 @@ function emergencyStopPaperTrading() {
   
   
   paperEmergencyStop = true;
-  paperSafety.latchEmergencyStop("Emergency stop activated.");
+  if (paperSafety) paperSafety.latchEmergencyStop("Emergency stop activated.");
 
   const riskStatus = document.getElementById("riskStatus");
   if (riskStatus) {
@@ -702,7 +744,7 @@ function emergencyStopPaperTrading() {
 }
 function checkPaperTradeSafety(stake, afterTrade = false) {
   return calculatePaperSafety(stake, afterTrade, {
-    paperEmergencyStop: paperEmergencyStop || paperSafety.isStopped(),
+    paperEmergencyStop: paperEmergencyStop || !paperSafety || paperSafety.isStopped(),
     protectionSettings,
     paperBalance,
     paperStartingBalance,
@@ -836,7 +878,13 @@ function updatePaperTrade(price) {
 
 function startPaperTrading() {
   const riskStatus = document.getElementById("riskStatus");
-    if (marketDataStale) {
+  if (!paperSafety || paperSafety.isStopped()) {
+    paperEmergencyStop = true;
+    paperTrading = false;
+    riskStatus.textContent = "STOPPED: Local emergency stop is ON or safety storage is unavailable.";
+    return;
+  }
+  if (marketDataStale) {
     riskStatus.textContent =
       "STOPPED: Waiting for fresh market prices.";
     return;
@@ -887,7 +935,13 @@ function startPaperTrading() {
 }
 function resumeSavedPaperTrade() {
   const riskStatus = document.getElementById("riskStatus");
-    if (marketDataStale) {
+  if (!paperSafety || paperSafety.isStopped()) {
+    paperEmergencyStop = true;
+    paperTrading = false;
+    riskStatus.textContent = "RESUME BLOCKED: Local emergency stop is ON or safety storage is unavailable.";
+    return;
+  }
+  if (marketDataStale) {
     riskStatus.textContent =
       "RESUME BLOCKED: Waiting for fresh market prices.";
     return;
@@ -1125,6 +1179,7 @@ if (symbolSelect && selectedMarket) {
   resumeButton.addEventListener("click", resumeSavedPaperTrade);
 }
 
+  initializePaperSafety();
   loadPaperState();
 
   loadProtectionSettings().then(testCapitalProtection);

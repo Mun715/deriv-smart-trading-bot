@@ -162,6 +162,14 @@ function startMarketWatchdog() {
 }
 // Start public market price scanner
 function startScan() {
+  if (!paperSafety || paperSafety.isStopped()) {
+    stopped = true;
+    paperTrading = false;
+    paperEmergencyStop = true;
+    showSignal("STOPPED");
+    showStatus("Scanner blocked: local emergency stop is ON.");
+    return;
+  }
   stopped = false;
   startMarketWatchdog();
   if (reconnectTimer) {

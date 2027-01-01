@@ -130,6 +130,15 @@ test("browser storage read failure fails closed during boot", async () => {
   assert.match(browser.element("riskStatus").textContent, /Local emergency stop is ON|storage is unavailable/);
 });
 
+test("browser emergency stop blocks a manual scanner restart", async () => {
+  const storage = makeStorage({ paperEmergencyStopLatch: "1" });
+  const browser = makeBrowser(storage);
+  await settleStartup();
+  assert.doesNotThrow(() => browser.element("scan").click());
+  assert.match(browser.element("marketStatus").textContent, /Scanner blocked: local emergency stop is ON/);
+  assert.equal(browser.fetchCalls.some(url => url.endsWith("/start")), false);
+});
+
 test("browser cross-tab emergency stop shuts down the scanner", async () => {
   const storage = makeStorage();
   const browser = makeBrowser(storage);

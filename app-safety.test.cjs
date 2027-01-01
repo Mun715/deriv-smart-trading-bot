@@ -129,3 +129,18 @@ test("browser storage read failure fails closed during boot", async () => {
   browser.element("paper").click();
   assert.match(browser.element("riskStatus").textContent, /Local emergency stop is ON|storage is unavailable/);
 });
+
+test("browser cross-tab emergency stop shuts down the scanner", async () => {
+  const storage = makeStorage();
+  const browser = makeBrowser(storage);
+  await settleStartup();
+  browser.windowListeners.storage({
+    key: "paperEmergencyStopLatch",
+    oldValue: "0",
+    newValue: "1"
+  });
+  assert.equal(browser.context.paperTrading, false);
+  assert.equal(browser.context.paperEmergencyStop, true);
+  assert.ok(browser.fetchCalls.some(url => url.endsWith("/stop")));
+  assert.match(browser.element("riskStatus").textContent, /Emergency stop activated in another tab/);
+});

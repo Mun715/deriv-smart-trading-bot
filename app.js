@@ -10,6 +10,7 @@ let lastPrice = null;
 let marketDataStale = false;
 let lastMarketTickAt = 0;
 let marketWatchdog = null;
+let marketPingTimer = null;
 
 function showStatus(message) {
   const authEl = document.getElementById("authStatus");

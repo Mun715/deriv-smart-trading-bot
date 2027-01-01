@@ -609,21 +609,10 @@ function initializePaperSafety() {
       onStop: reason => {
         paperTrading = false;
         paperEmergencyStop = true;
-        stopped = true;
-        if (reconnectTimer) {
-          clearTimeout(reconnectTimer);
-          reconnectTimer = null;
-        }
-        if (marketSocket) {
-          marketSocket.onclose = null;
-          try { marketSocket.close(); } catch (_) {}
-          marketSocket = null;
-        }
         const status = document.getElementById("riskStatus");
         if (status) status.textContent = reason + " Paper trading is disabled.";
-        try {
-          fetch(BACKGROUND_SCANNER + "/stop", { method: "POST" }).catch(() => {});
-        } catch (_) {}
+        // Use the single scanner-stop path so every timer and socket is cleaned up.
+        stopBot();
       }
     });
     if (paperSafety.isStopped()) {
@@ -734,14 +723,16 @@ function emergencyStopPaperTrading() {
   
   
   paperEmergencyStop = true;
-  if (paperSafety) paperSafety.latchEmergencyStop("Emergency stop activated.");
+  if (paperSafety) {
+    paperSafety.latchEmergencyStop("Emergency stop activated.");
+  } else {
+    stopBot();
+  }
 
   const riskStatus = document.getElementById("riskStatus");
   if (riskStatus) {
     riskStatus.textContent = "EMERGENCY STOP: Paper trading disabled.";
   }
-
-  stopBot();
 }
 function checkPaperTradeSafety(stake, afterTrade = false) {
   return calculatePaperSafety(stake, afterTrade, {

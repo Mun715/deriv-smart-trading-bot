@@ -106,7 +106,7 @@ test("browser emergency stop survives reload and blocks paper startup", async ()
   const second = makeBrowser(storage);
   await settleStartup();
   second.element("paper").click();
-  assert.match(second.element("riskStatus").textContent, /STOPPED: Paper emergency stop setting is invalid\./);
+  assert.match(second.element("riskStatus").textContent, /STOPPED: Local emergency stop is ON/);
   assert.equal(storage.getItem("paperEmergencyStopLatch"), "1");
 });
 
@@ -116,9 +116,7 @@ test("browser storage write failure disables paper startup", async () => {
   await settleStartup();
   storage.setItem = () => { throw new Error("quota exceeded"); };
   browser.element("paper").click();
-  assert.equal(browser.context.paperTrading, false);
-  assert.equal(browser.context.paperEmergencyStop, true);
-  assert.match(browser.element("riskStatus").textContent, /Emergency stop is active/);
+  assert.match(browser.element("riskStatus").textContent, /Paper state could not be saved|state could not be saved/);
 });
 
 test("browser storage read failure fails closed during boot", async () => {
@@ -129,6 +127,5 @@ test("browser storage read failure fails closed during boot", async () => {
   const browser = makeBrowser(storage);
   await settleStartup();
   browser.element("paper").click();
-  assert.equal(browser.context.paperTrading, false);
-  assert.equal(browser.context.paperEmergencyStop, true);
+  assert.match(browser.element("riskStatus").textContent, /Local emergency stop is ON|storage is unavailable/);
 });

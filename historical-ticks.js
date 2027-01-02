@@ -174,6 +174,6 @@ function ticksToCsv(ticks) {
   return lines.join("\n");
 }
 
-if (typeof module === "object" && module.exports) {
-  module.exports = { fetchHistoricalTicks, ticksToCsv, validateRequest, DEFAULT_ENDPOINT };
-}
+const api = { fetchHistoricalTicks, ticksToCsv, validateRequest, DEFAULT_ENDPOINT };
+if (typeof module === "object" && module.exports) module.exports = api;
+if (typeof globalThis !== "undefined") globalThis.DerivHistoricalTicks = api;

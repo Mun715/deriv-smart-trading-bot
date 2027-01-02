@@ -12,6 +12,18 @@ function validateRequest(symbol, maxTicks) {
   }
 }
 
+function parseStartAfter(value) {
+  if (value === undefined || value === null || value === "") return null;
+  const timestamp = typeof value === "number" ? value : Date.parse(value);
+  if (!Number.isFinite(timestamp) || timestamp <= 0) {
+    throw new Error("Enter a valid UTC timestamp, including its timezone, for the start-after filter.");
+  }
+  if (typeof value === "string" && !/(Z|[+-]\d{2}:?\d{2})$/i.test(value.trim())) {
+    throw new Error("The start-after timestamp must include Z or an explicit UTC offset.");
+  }
+  return timestamp;
+}
+
 function fetchHistoricalTicks(options = {}) {
   const symbol = options.symbol;
   const maxTicks = options.maxTicks ?? 1000;
@@ -19,6 +31,7 @@ function fetchHistoricalTicks(options = {}) {
   const WebSocketImpl = options.WebSocketImpl ??
     (typeof WebSocket !== "undefined" ? WebSocket : null);
   const timeoutMs = options.timeoutMs ?? 15000;
+  const startAfterMs = parseStartAfter(options.startAfter);
 
   validateRequest(symbol, maxTicks);
   if (typeof endpoint !== "string" || !endpoint.startsWith("wss://")) {
@@ -56,13 +69,22 @@ function fetchHistoricalTicks(options = {}) {
 
       const count = Math.min(1000, maxTicks - byTimestamp.size);
       const currentId = requestId++;
-      const request = {
-        ticks_history: symbol,
-        count,
-        end: cursor,
-        style: "ticks",
-        req_id: currentId
-      };
+      const request = startAfterMs === null
+        ? {
+            ticks_history: symbol,
+            count,
+            end: cursor,
+            style: "ticks",
+            req_id: currentId
+          }
+        : {
+            ticks_history: symbol,
+            count: maxTicks,
+            start: Math.floor(startAfterMs / 1000) + 1,
+            end: "latest",
+            style: "ticks",
+            req_id: currentId
+          };
 
       if (requestTimer) clearTimeout(requestTimer);
       requestTimer = setTimeout(
@@ -128,6 +150,15 @@ function fetchHistoricalTicks(options = {}) {
         });
       }
 
+      if (startAfterMs !== null) {
+        const forwardTicks = Array.from(byTimestamp.values())
+          .filter(tick => tick.timestamp > startAfterMs)
+          .sort((a, b) => a.timestamp - b.timestamp)
+          .slice(0, maxTicks);
+        finish(null, forwardTicks);
+        return;
+      }
+
       const oldestSeconds = Math.min(...times.map(Number));
       const previousCursor = cursor;
       cursor = String(oldestSeconds - 1);
@@ -174,6 +205,6 @@ function ticksToCsv(ticks) {
   return lines.join("\n");
 }
 
-const api = { fetchHistoricalTicks, ticksToCsv, validateRequest, DEFAULT_ENDPOINT };
+const api = { fetchHistoricalTicks, ticksToCsv, validateRequest, parseStartAfter, DEFAULT_ENDPOINT };
 if (typeof module === "object" && module.exports) module.exports = api;
 if (typeof globalThis !== "undefined") globalThis.DerivHistoricalTicks = api;

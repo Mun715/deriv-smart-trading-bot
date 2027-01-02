@@ -12,7 +12,8 @@
   // identify overlap with the already-tested R_10 samples.
   const knownWindows = [
     { symbol: "R_10", start: Date.parse("2027-01-02T12:39:50.000Z"), end: Date.parse("2027-01-02T15:26:28.000Z") },
-    { symbol: "R_10", start: Date.parse("2027-01-02T12:48:58.000Z"), end: Date.parse("2027-01-02T15:35:36.000Z") }
+    { symbol: "R_10", start: Date.parse("2027-01-02T12:48:58.000Z"), end: Date.parse("2027-01-02T15:35:36.000Z") },
+    { symbol: "R_10", start: Date.parse("2027-01-02T13:07:34.000Z"), end: Date.parse("2027-01-02T15:54:12.000Z") }
   ];
   const HISTORY_KEY = "derivBacktestDatasetWindowsV1";
 
@@ -126,9 +127,11 @@
     retrievedTicks = [];
 
     try {
+      const startAfter = document.getElementById("startAfter").value.trim();
       retrievedTicks = await DerivHistoricalTicks.fetchHistoricalTicks({
         symbol,
-        maxTicks
+        maxTicks,
+        startAfter
       });
       if (retrievedTicks.length < 60) {
         throw new Error("Only " + retrievedTicks.length + " ticks were available. At least 60 are needed for a useful split.");
@@ -139,6 +142,9 @@
         start: retrievedTicks[0].timestamp,
         end: retrievedTicks[retrievedTicks.length - 1].timestamp
       };
+      if (startAfter && window.start <= Date.parse(startAfter)) {
+        throw new Error("The returned data did not begin strictly after the requested UTC timestamp. This sample cannot be accepted.");
+      }
       const history = loadWindowHistory();
       const overlaps = DerivDatasetAudit.findOverlaps(window, history);
       const updatedHistory = DerivDatasetAudit.addWindow(history, window);

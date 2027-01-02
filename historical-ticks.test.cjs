@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { fetchHistoricalTicks, ticksToCsv, validateRequest } = require("./historical-ticks.js");
+const { fetchHistoricalTicks, ticksToCsv, validateRequest, parseStartAfter } = require("./historical-ticks.js");
 
 class FakeWebSocket {
   static batches = [];
@@ -80,4 +80,29 @@ test("CSV export rejects unordered data", () => {
     { timestamp: 1800000001000, price: 100 },
     { timestamp: 1800000000000, price: 101 }
   ]), /strictly chronological/);
+});
+
+test("start-after validation requires an explicit timezone", () => {
+  assert.equal(parseStartAfter("2027-01-02T15:54:12.000Z"), Date.parse("2027-01-02T15:54:12.000Z"));
+  assert.throws(() => parseStartAfter("2027-01-02T15:54:12"), /include Z or an explicit UTC offset/);
+  assert.throws(() => parseStartAfter("not-a-date"), /valid UTC timestamp/);
+});
+
+test("fetches ticks strictly after a requested UTC timestamp", async () => {
+  const cutoff = Date.parse("2027-01-02T15:54:12.000Z");
+  FakeWebSocket.batches = [{
+    times: [cutoff / 1000, cutoff / 1000 + 1, cutoff / 1000 + 2],
+    prices: [100, 101, 102]
+  }];
+  const ticks = await fetchHistoricalTicks({
+    symbol: "R_10",
+    maxTicks: 100,
+    startAfter: cutoff,
+    WebSocketImpl: FakeWebSocket
+  });
+  assert.deepEqual(ticks.map(tick => tick.price), [101, 102]);
+  assert.equal(FakeWebSocket.last.sent.length, 1);
+  assert.equal(FakeWebSocket.last.sent[0].start, cutoff / 1000 + 1);
+  assert.equal(FakeWebSocket.last.sent[0].end, "latest");
+  assert.equal(ticks.every(tick => tick.timestamp > cutoff), true);
 });

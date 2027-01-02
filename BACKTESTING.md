@@ -34,3 +34,9 @@ Results are expressed as price movement and R multiples, not dollars. They do **
 The strategy thresholds are research defaults, not tuned or proven profitable. Do not tune against the out-of-sample segment. A meaningful evaluation needs sufficiently large, representative historical samples across different market conditions and multiple symbols, with realistic contract-specific settlement and execution assumptions added separately.
 
 No trading API or order-placement functionality is included in these research modules.
+
+## Public historical tick downloader
+
+The research page can request a forward window by providing an ISO-8601 UTC timestamp (with `Z`) in its “Only retrieve ticks strictly after” field. The downloader sends a read-only public `ticks_history` request with `start` set to the next whole Unix second and `end: "latest"`, then filters the response again so every returned tick timestamp is strictly later than the requested cutoff. The page displays the actual returned UTC range and its overlap audit warning. If fewer than the requested number of ticks are available after the cutoff, the page reports the actual number returned; it does not pad or silently reuse older ticks.
+
+The downloader remains unauthenticated and read-only. This feature does not access accounts or place trades.

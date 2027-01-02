@@ -54,6 +54,9 @@
         </select>
       </div>
     </div>
+    <label for="startAfter">Only retrieve ticks strictly after this UTC timestamp</label>
+    <input id="startAfter" type="text" value="2027-01-02T15:54:12.000Z" placeholder="2027-01-02T15:54:12.000Z" autocomplete="off">
+    <p class="muted">Use an ISO timestamp ending in Z. The default is after the latest R_10 sample reported so far. The downloader requests forward from this time to the latest available ticks.</p>
     <button id="runButton" type="button">Fetch history and run backtest</button>
     <p id="status" class="status" role="status" aria-live="polite">Ready. No data has been requested yet.</p>
     <button id="exportButton" type="button" disabled>Export retrieved ticks as CSV</button>

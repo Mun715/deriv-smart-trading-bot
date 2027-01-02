@@ -93,3 +93,29 @@ test("walk-forward split is chronological and reports separate samples", () => {
 test("walk-forward rejects invalid split fractions", () => {
   assert.throws(() => runWalkForward(makeTicks(), { trainingFraction: 0.2 }), /between 0.5 and 0.9/);
 });
+
+
+test("strategy comparison uses one chronological split and includes a no-trade control", () => {
+  const ticks = makeTicks(200);
+  const report = require("./backtest-engine.js").runStrategyComparison(ticks, [
+    { name: "Current trend baseline" },
+    { name: "Stricter confirmation", strategy: { minDirectionalEfficiency: 0.8 } }
+  ]);
+
+  assert.equal(report.candidateCount, 2);
+  assert.equal(report.split.trainingObservations, 140);
+  assert.equal(report.split.testingObservations, 60);
+  assert.equal(report.noTradeBaseline.training.trades, 0);
+  assert.equal(report.noTradeBaseline.outOfSample.netR, 0);
+  assert.equal(report.candidates.length, 2);
+  assert.equal(report.candidates[0].training.trades >= 0, true);
+  assert.match(report.selectionWarning, /fresh future data/);
+});
+
+test("strategy comparison rejects missing, duplicate, or excessive candidate lists", () => {
+  const { runStrategyComparison } = require("./backtest-engine.js");
+  const ticks = makeTicks(80);
+  assert.throws(() => runStrategyComparison(ticks, []), /between 1 and 20/);
+  assert.throws(() => runStrategyComparison(ticks, [{ name: "same" }, { name: "same" }]), /unique/);
+  assert.throws(() => runStrategyComparison(ticks, [{ name: " " }]), /non-empty name/);
+});

@@ -116,9 +116,12 @@
       renderTrades("trainingTradeRows", report.training.trades);
       renderTrades("testTradeRows", report.outOfSample.trades);
       document.getElementById("splitInfo").textContent =
-        "Training: " + report.split.trainingObservations +
+        "Dataset: " + retrievedTicks.length + " actual ticks for " + symbol +
+        ". UTC period: " + new Date(retrievedTicks[0].timestamp).toISOString() +
+        " through " + new Date(retrievedTicks[retrievedTicks.length - 1].timestamp).toISOString() +
+        ". Training: " + report.split.trainingObservations +
         " ticks. Out-of-sample: " + report.split.testingObservations +
-        " ticks. The test period follows the training period chronologically.";
+        " ticks. The test period follows the training period chronologically. Save the CSV so this exact sample can be audited.";
       resultIntro.textContent = report.disclaimer;
       results.hidden = false;
       status.textContent = "Backtest completed for " + symbol +

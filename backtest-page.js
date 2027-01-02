@@ -28,6 +28,34 @@
     );
   }
 
+  function renderComparison(report) {
+    const tbody = document.getElementById("comparisonRows");
+    tbody.replaceChildren();
+    const rows = [
+      { name: "No-trade control", training: report.noTradeBaseline.training,
+        outOfSample: report.noTradeBaseline.outOfSample },
+      ...report.candidates
+    ];
+    rows.forEach(candidate => {
+      const row = document.createElement("tr");
+      [
+        candidate.name,
+        String(candidate.training.trades),
+        candidate.training.netR.toFixed(4),
+        String(candidate.outOfSample.trades),
+        candidate.outOfSample.netR.toFixed(4),
+        candidate.outOfSample.maxDrawdownR.toFixed(4) + " R"
+      ].forEach(value => {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        row.appendChild(cell);
+      });
+      tbody.appendChild(row);
+    });
+    document.getElementById("comparisonWarning").textContent =
+      report.selectionWarning + " Candidates tested: " + report.candidateCount + ".";
+  }
+
   function renderTrades(targetId, trades) {
     const tbody = document.getElementById(targetId);
     tbody.replaceChildren();
@@ -78,6 +106,11 @@
       status.textContent = "Retrieved " + retrievedTicks.length +
         " ordered ticks for " + symbol + ". Running chronological replay...";
       const report = DerivBacktest.runWalkForward(retrievedTicks);
+      const comparison = DerivBacktest.runStrategyComparison(retrievedTicks, [
+        { name: "Current trend baseline" },
+        { name: "Stricter efficiency (0.65)", strategy: { minEfficiency: 0.65 } }
+      ]);
+      renderComparison(comparison);
       renderMetrics("trainingMetrics", report.training.summary);
       renderMetrics("testMetrics", report.outOfSample.summary);
       renderTrades("trainingTradeRows", report.training.trades);

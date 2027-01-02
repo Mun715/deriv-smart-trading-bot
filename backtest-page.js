@@ -4,7 +4,35 @@
   const status = document.getElementById("status");
   const results = document.getElementById("results");
   const resultIntro = document.getElementById("resultIntro");
+  const auditWarning = document.getElementById("auditWarning");
   let retrievedTicks = [];
+
+  // These two windows were reported and saved by the user before overlap
+  // detection was added. Keep them as seed history so this browser can
+  // identify overlap with the already-tested R_10 samples.
+  const knownWindows = [
+    { symbol: "R_10", start: Date.parse("2027-01-02T12:39:50.000Z"), end: Date.parse("2027-01-02T15:26:28.000Z") },
+    { symbol: "R_10", start: Date.parse("2027-01-02T12:48:58.000Z"), end: Date.parse("2027-01-02T15:35:36.000Z") }
+  ];
+  const HISTORY_KEY = "derivBacktestDatasetWindowsV1";
+
+  function loadWindowHistory() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+      return knownWindows.concat(Array.isArray(saved) ? saved : []);
+    } catch (_) {
+      return knownWindows.slice();
+    }
+  }
+
+  function saveWindowHistory(history) {
+    try {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
 
   function metric(label, value) {
     const box = document.createElement("div");
@@ -91,6 +119,8 @@
     exportButton.disabled = true;
     results.hidden = true;
     resultIntro.hidden = false;
+    auditWarning.hidden = true;
+    auditWarning.textContent = "";
     resultIntro.textContent = "Retrieving public historical ticks. This may take a little while...";
     status.textContent = "Connecting to Deriv's public market-data service...";
     retrievedTicks = [];
@@ -103,6 +133,17 @@
       if (retrievedTicks.length < 60) {
         throw new Error("Only " + retrievedTicks.length + " ticks were available. At least 60 are needed for a useful split.");
       }
+
+      const window = {
+        symbol,
+        start: retrievedTicks[0].timestamp,
+        end: retrievedTicks[retrievedTicks.length - 1].timestamp
+      };
+      const history = loadWindowHistory();
+      const overlaps = DerivDatasetAudit.findOverlaps(window, history);
+      const updatedHistory = DerivDatasetAudit.addWindow(history, window);
+      const historySaved = saveWindowHistory(updatedHistory);
+
       status.textContent = "Retrieved " + retrievedTicks.length +
         " ordered ticks for " + symbol + ". Running chronological replay...";
       const report = DerivBacktest.runWalkForward(retrievedTicks);
@@ -117,11 +158,31 @@
       renderTrades("testTradeRows", report.outOfSample.trades);
       document.getElementById("splitInfo").textContent =
         "Dataset: " + retrievedTicks.length + " actual ticks for " + symbol +
-        ". UTC period: " + new Date(retrievedTicks[0].timestamp).toISOString() +
-        " through " + new Date(retrievedTicks[retrievedTicks.length - 1].timestamp).toISOString() +
+        ". UTC period: " + new Date(window.start).toISOString() +
+        " through " + new Date(window.end).toISOString() +
         ". Training: " + report.split.trainingObservations +
         " ticks. Out-of-sample: " + report.split.testingObservations +
         " ticks. The test period follows the training period chronologically. Save the CSV so this exact sample can be audited.";
+
+      if (overlaps.length) {
+        const matched = overlaps.map(item =>
+          item.symbol + " (" + new Date(item.start).toISOString() +
+          " through " + new Date(item.end).toISOString() + ")"
+        ).join("; ");
+        auditWarning.textContent =
+          "OVERLAP DETECTED: this " + symbol + " sample overlaps " +
+          overlaps.length + " previously recorded dataset window(s): " + matched +
+          ". Results are shown for research only, but this run is NOT independent confirmation. Use a window whose first timestamp is later than every prior window's end.";
+        auditWarning.hidden = false;
+      } else {
+        auditWarning.textContent =
+          "No overlap found with dataset windows recorded in this browser and the two previously reported R_10 samples. This check only knows saved/reported windows; it cannot detect samples fetched in another browser or on another device.";
+        auditWarning.hidden = false;
+      }
+      if (!historySaved) {
+        auditWarning.textContent += " Warning: this browser could not save dataset history, so future overlap checks may not persist.";
+      }
+
       resultIntro.textContent = report.disclaimer;
       results.hidden = false;
       status.textContent = "Backtest completed for " + symbol +

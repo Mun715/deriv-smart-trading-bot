@@ -68,6 +68,7 @@
       <h3>Out-of-sample test</h3>
       <div id="testMetrics" class="metrics"></div>
       <p id="splitInfo" class="muted"></p>
+      <p id="auditWarning" class="warning" role="status" aria-live="polite" hidden></p>
       <h3>Strategy comparison (same chronological split)</h3>
       <p class="muted">The stricter-efficiency candidate is a recorded research hypothesis, not an optimised or recommended setting. The no-trade row is a zero-exposure control.</p>
       <div class="scroll">
@@ -103,6 +104,7 @@
   <script src="./strategy-engine.js"></script>
   <script src="./backtest-engine.js"></script>
   <script src="./historical-ticks.js"></script>
+  <script src="./dataset-audit.js"></script>
   <script src="./backtest-page.js"></script>
 </body>
 </html>

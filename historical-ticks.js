@@ -146,9 +146,26 @@ function fetchHistoricalTicks(options = {}) {
         });
       }
 
-      const oldestSeconds = Math.min(...times.map(Number));
+      const eligibleTimes = startAfterMs === null
+        ? times.map(Number)
+        : times.map(Number).filter(seconds => seconds * 1000 > startAfterMs);
+      if (eligibleTimes.length === 0) {
+        finish(null, Array.from(byTimestamp.values())
+          .sort((a, b) => a.timestamp - b.timestamp));
+        return;
+      }
+
+      const oldestSeconds = Math.min(...eligibleTimes);
       const previousCursor = cursor;
       cursor = String(oldestSeconds - 1);
+      const lowerBoundSeconds = startAfterMs === null
+        ? null
+        : Math.floor(startAfterMs / 1000) + 1;
+      if (lowerBoundSeconds !== null && Number(cursor) < lowerBoundSeconds) {
+        finish(null, Array.from(byTimestamp.values())
+          .sort((a, b) => a.timestamp - b.timestamp));
+        return;
+      }
 
       if (byTimestamp.size >= maxTicks) {
         finish(null, Array.from(byTimestamp.values())
@@ -159,8 +176,8 @@ function fetchHistoricalTicks(options = {}) {
 
       // Continue through short pages too: the API may return fewer ticks than
       // requested while older pages still exist. Stop only when no progress is
-      // possible or a single-tick page makes further pagination unsafe.
-      if (cursor === previousCursor || prices.length < 2) {
+      // possible; the cursor always moves strictly backwards. 
+      if (cursor === previousCursor) {
         finish(null, Array.from(byTimestamp.values())
           .sort((a, b) => a.timestamp - b.timestamp));
         return;

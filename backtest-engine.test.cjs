@@ -109,6 +109,13 @@ test("strategy comparison uses one chronological split and includes a no-trade c
   assert.equal(report.noTradeBaseline.outOfSample.netR, 0);
   assert.equal(report.candidates.length, 2);
   assert.ok(Number.isFinite(report.candidates[0].outOfSample.netR));
+
+  // The deterministic trend-block fixture produces fewer training trades when
+  // the stricter minEfficiency threshold is actually passed into evaluateMarket.
+  assert.ok(
+    report.candidates[1].training.trades < report.candidates[0].training.trades,
+    "minEfficiency: 0.8 must change the candidate's evaluated signals"
+  );
   assert.match(report.selectionWarning, /fresh future data/);
 });
 

@@ -99,7 +99,7 @@ test("strategy comparison uses one chronological split and includes a no-trade c
   const ticks = makeTicks(200);
   const report = require("./backtest-engine.js").runStrategyComparison(ticks, [
     { name: "Current trend baseline" },
-    { name: "Stricter confirmation", strategy: { minDirectionalEfficiency: 0.8 } }
+    { name: "Stricter confirmation", strategy: { minEfficiency: 0.8 } }
   ]);
 
   assert.equal(report.candidateCount, 2);
@@ -108,7 +108,7 @@ test("strategy comparison uses one chronological split and includes a no-trade c
   assert.equal(report.noTradeBaseline.training.trades, 0);
   assert.equal(report.noTradeBaseline.outOfSample.netR, 0);
   assert.equal(report.candidates.length, 2);
-  assert.equal(report.candidates[0].training.trades >= 0, true);
+  assert.ok(Number.isFinite(report.candidates[0].outOfSample.netR));
   assert.match(report.selectionWarning, /fresh future data/);
 });
 

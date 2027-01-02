@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>Deriv Smart Trading Bot — Strategy Research</title>
+  <style>
+    :root{color-scheme:dark;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#101827;color:#edf2f7}
+    *{box-sizing:border-box}body{margin:0;padding:20px;max-width:900px;margin-inline:auto}
+    h1{font-size:1.55rem;margin:0 0 6px}h2{font-size:1.1rem;margin:0 0 12px}
+    p{line-height:1.5;color:#c7d2df}.muted{color:#9aa9bb;font-size:.9rem}
+    .panel{background:#1a2638;border:1px solid #334155;border-radius:14px;padding:16px;margin:16px 0}
+    label{display:block;font-weight:600;margin:12px 0 6px}
+    select,input,button{width:100%;padding:12px;border-radius:9px;border:1px solid #526174;background:#101827;color:#fff;font:inherit}
+    button{background:#2563eb;border:0;font-weight:700;margin-top:14px;cursor:pointer}
+    button:disabled{opacity:.55;cursor:wait}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .status{padding:12px;border-radius:9px;background:#101827;color:#c7d2df;white-space:pre-wrap}
+    .warning{border-left:4px solid #eab308;padding:10px 12px;background:#292719;color:#fef3c7;border-radius:6px}
+    .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .metric{padding:12px;background:#101827;border-radius:9px}
+    .metric strong{display:block;font-size:1.3rem;margin-top:4px}
+    table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;padding:9px 6px;border-bottom:1px solid #3b4a5e}
+    .scroll{overflow-x:auto}a{color:#93c5fd}
+    @media(min-width:650px){.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  </style>
+</head>
+<body>
+  <p class="muted"><a href="/">← Back to the bot</a></p>
+  <h1>Strategy Research & Backtesting</h1>
+  <p class="muted">Historical market-data analysis only · No account login · No orders · No live trading</p>
+
+  <section class="panel">
+    <h2>1. Retrieve historical ticks</h2>
+    <p>Fetch public price history for one synthetic index. The downloader uses Deriv's public market-data WebSocket; it does not need an API token or demo login.</p>
+    <div class="grid">
+      <div>
+        <label for="symbol">Market</label>
+        <select id="symbol">
+          <option value="R_10">Volatility 10 Index (R_10)</option>
+          <option value="R_25">Volatility 25 Index (R_25)</option>
+          <option value="R_50">Volatility 50 Index (R_50)</option>
+          <option value="R_75">Volatility 75 Index (R_75)</option>
+          <option value="R_100">Volatility 100 Index (R_100)</option>
+        </select>
+      </div>
+      <div>
+        <label for="tickCount">Historical ticks</label>
+        <select id="tickCount">
+          <option value="1000">1,000</option>
+          <option value="2500">2,500</option>
+          <option value="5000">5,000</option>
+        </select>
+      </div>
+    </div>
+    <button id="runButton" type="button">Fetch history and run backtest</button>
+    <p id="status" class="status" role="status" aria-live="polite">Ready. No data has been requested yet.</p>
+    <button id="exportButton" type="button" disabled>Export retrieved ticks as CSV</button>
+  </section>
+
+  <section class="panel">
+    <h2>2. Results</h2>
+    <div id="resultIntro" class="status">Run a backtest to see results.</div>
+    <div id="results" hidden>
+      <h3>Training sample</h3>
+      <div id="trainingMetrics" class="metrics"></div>
+      <h3>Out-of-sample test</h3>
+      <div id="testMetrics" class="metrics"></div>
+      <p id="splitInfo" class="muted"></p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Direction</th><th>Entry</th><th>Exit</th><th>Exit reason</th><th>R</th></tr></thead>
+          <tbody id="tradeRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Important limitations</h2>
+    <div class="warning">These results measure price movement in R units, not Deriv contract profit or loss. They exclude contract payout, spread, fees, slippage, quote latency and execution behaviour. A positive result does not establish profitability.</div>
+    <p class="muted">The first pass uses fixed research thresholds and a chronological 70/30 split. Do not tune settings against the out-of-sample section. The main bot, paper-trading state and protection settings are not changed by this page.</p>
+  </section>
+
+  <script src="./strategy-engine.js"></script>
+  <script src="./backtest-engine.js"></script>
+  <script src="./historical-ticks.js"></script>
+  <script src="./backtest-page.js"></script>
+</body>
+</html>

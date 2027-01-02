@@ -2,7 +2,16 @@
 // Reports price movement in R units, NOT Deriv contract payout or monetary P/L.
 // Uses strictly chronological observations and never reads future ticks for entry.
 
-const { evaluateMarket, evaluateExit } = require("./strategy-engine.js");
+(function (root, factory) {
+  const strategy = typeof module === "object" && module.exports
+    ? require("./strategy-engine.js")
+    : root.DerivStrategy;
+  const api = factory(strategy);
+  if (typeof module === "object" && module.exports) module.exports = api;
+  if (root) root.DerivBacktest = api;
+})(typeof globalThis !== "undefined" ? globalThis : this, function (strategy) {
+  if (!strategy) throw new Error("Strategy engine must load before backtest engine.");
+  const { evaluateMarket, evaluateExit } = strategy;
 
 function parseTickCsv(csv) {
   if (typeof csv !== "string" || !csv.trim()) {
@@ -229,4 +238,5 @@ function runWalkForward(ticks, options = {}) {
   };
 }
 
-module.exports = { parseTickCsv, validateTicks, runBacktest, runWalkForward };
+return { parseTickCsv, validateTicks, runBacktest, runWalkForward };
+});

@@ -28,8 +28,8 @@
     );
   }
 
-  function renderTrades(trades) {
-    const tbody = document.getElementById("tradeRows");
+  function renderTrades(targetId, trades) {
+    const tbody = document.getElementById(targetId);
     tbody.replaceChildren();
     trades.slice(-20).reverse().forEach(trade => {
       const row = document.createElement("tr");
@@ -80,7 +80,8 @@
       const report = DerivBacktest.runWalkForward(retrievedTicks);
       renderMetrics("trainingMetrics", report.training.summary);
       renderMetrics("testMetrics", report.outOfSample.summary);
-      renderTrades(report.outOfSample.trades);
+      renderTrades("trainingTradeRows", report.training.trades);
+      renderTrades("testTradeRows", report.outOfSample.trades);
       document.getElementById("splitInfo").textContent =
         "Training: " + report.split.trainingObservations +
         " ticks. Out-of-sample: " + report.split.testingObservations +

@@ -68,10 +68,18 @@
       <h3>Out-of-sample test</h3>
       <div id="testMetrics" class="metrics"></div>
       <p id="splitInfo" class="muted"></p>
+      <h3>Training trade history</h3>
       <div class="scroll">
         <table>
           <thead><tr><th>Direction</th><th>Entry</th><th>Exit</th><th>Exit reason</th><th>R</th></tr></thead>
-          <tbody id="tradeRows"></tbody>
+          <tbody id="trainingTradeRows"></tbody>
+        </table>
+      </div>
+      <h3>Out-of-sample trade history</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Direction</th><th>Entry</th><th>Exit</th><th>Exit reason</th><th>R</th></tr></thead>
+          <tbody id="testTradeRows"></tbody>
         </table>
       </div>
     </div>

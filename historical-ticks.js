@@ -69,22 +69,16 @@ function fetchHistoricalTicks(options = {}) {
 
       const count = Math.min(1000, maxTicks - byTimestamp.size);
       const currentId = requestId++;
-      const request = startAfterMs === null
-        ? {
-            ticks_history: symbol,
-            count,
-            end: cursor,
-            style: "ticks",
-            req_id: currentId
-          }
-        : {
-            ticks_history: symbol,
-            count: maxTicks,
-            start: Math.floor(startAfterMs / 1000) + 1,
-            end: "latest",
-            style: "ticks",
-            req_id: currentId
-          };
+      const request = {
+        ticks_history: symbol,
+        count,
+        end: cursor,
+        style: "ticks",
+        req_id: currentId
+      };
+      if (startAfterMs !== null) {
+        request.start = Math.floor(startAfterMs / 1000) + 1;
+      }
 
       if (requestTimer) clearTimeout(requestTimer);
       requestTimer = setTimeout(
@@ -150,15 +144,6 @@ function fetchHistoricalTicks(options = {}) {
         });
       }
 
-      if (startAfterMs !== null) {
-        const forwardTicks = Array.from(byTimestamp.values())
-          .filter(tick => tick.timestamp > startAfterMs)
-          .sort((a, b) => a.timestamp - b.timestamp)
-          .slice(0, maxTicks);
-        finish(null, forwardTicks);
-        return;
-      }
-
       const oldestSeconds = Math.min(...times.map(Number));
       const previousCursor = cursor;
       cursor = String(oldestSeconds - 1);
@@ -170,8 +155,11 @@ function fetchHistoricalTicks(options = {}) {
         return;
       }
 
-      // No progress or only one returned tick: stop rather than loop forever.
-      if (cursor === previousCursor || prices.length < 2) {
+      // A short page means the requested interval has been exhausted.
+      // The API may cap each response, so full pages are paginated backwards
+      // while preserving the same lower start boundary.
+      const requestedCount = Math.min(1000, maxTicks - (byTimestamp.size - prices.length));
+      if (cursor === previousCursor || prices.length < requestedCount || prices.length < 2) {
         finish(null, Array.from(byTimestamp.values())
           .sort((a, b) => a.timestamp - b.timestamp));
         return;

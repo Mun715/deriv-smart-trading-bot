@@ -238,5 +238,56 @@ function runWalkForward(ticks, options = {}) {
   };
 }
 
-return { parseTickCsv, validateTicks, runBacktest, runWalkForward };
+
+function runStrategyComparison(ticks, candidates, options = {}) {
+  validateTicks(ticks);
+  if (!Array.isArray(candidates) || candidates.length < 1 || candidates.length > 20) {
+    throw new Error("Provide between 1 and 20 named strategy candidates.");
+  }
+
+  const names = new Set();
+  const results = candidates.map(candidate => {
+    if (!candidate || typeof candidate.name !== "string" || !candidate.name.trim()) {
+      throw new Error("Every strategy candidate needs a non-empty name.");
+    }
+    const name = candidate.name.trim();
+    if (names.has(name)) throw new Error("Strategy candidate names must be unique.");
+    names.add(name);
+    const { name: ignoredName, trainingFraction: ignoredSplit, ...candidateOptions } = candidate;
+    const report = runWalkForward(ticks, {
+      ...options,
+      ...candidateOptions,
+      trainingFraction: options.trainingFraction ?? 0.7
+    });
+    return {
+      name,
+      training: report.training.summary,
+      outOfSample: report.outOfSample.summary
+    };
+  });
+
+  const noTradeSummary = {
+    trades: 0, wins: 0, losses: 0, breakeven: 0,
+    winRatePct: 0, netR: 0, averageR: 0,
+    profitFactorR: 0, maxDrawdownR: 0
+  };
+
+  return {
+    disclaimer: "Research comparison only. Candidates are run on identical chronological data splits. The no-trade baseline is a zero-exposure control, not a predictive strategy. Results exclude contract payout, spread, fees, slippage and execution delay.",
+    observations: ticks.length,
+    split: {
+      trainingObservations: Math.floor(ticks.length * (options.trainingFraction ?? 0.7)),
+      testingObservations: ticks.length - Math.floor(ticks.length * (options.trainingFraction ?? 0.7))
+    },
+    candidateCount: results.length,
+    selectionWarning: "Do not select or tune a candidate using the out-of-sample results and then report that same segment as untouched validation. Record every tested candidate; use fresh future data for confirmation.",
+    noTradeBaseline: {
+      training: { ...noTradeSummary },
+      outOfSample: { ...noTradeSummary }
+    },
+    candidates: results
+  };
+}
+
+return { parseTickCsv, validateTicks, runBacktest, runWalkForward, runStrategyComparison };
 });

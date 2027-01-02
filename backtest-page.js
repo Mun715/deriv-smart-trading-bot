@@ -182,7 +182,7 @@
         auditWarning.hidden = false;
       } else {
         auditWarning.textContent =
-          "No overlap found with dataset windows recorded in this browser and the two previously reported R_10 samples. This check only knows saved/reported windows; it cannot detect samples fetched in another browser or on another device.";
+          "No overlap found with dataset windows recorded in this browser and the previously reported R_10 samples. This check only knows saved/reported windows; it cannot detect samples fetched in another browser or on another device.";
         auditWarning.hidden = false;
       }
       if (!historySaved) {

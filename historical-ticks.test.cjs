@@ -31,10 +31,13 @@ test("request validation rejects invalid symbols and tick counts", () => {
 });
 
 test("fetches and sorts a historical batch from the public API", async () => {
-  FakeWebSocket.batches = [{
-    times: [1800000002, 1800000000, 1800000001],
-    prices: [102, 100, 101]
-  }];
+  FakeWebSocket.batches = [
+    {
+      times: [1800000002, 1800000000, 1800000001],
+      prices: [102, 100, 101]
+    },
+    { times: [], prices: [] }
+  ];
   const ticks = await fetchHistoricalTicks({
     symbol: "R_10", maxTicks: 100, WebSocketImpl: FakeWebSocket
   });

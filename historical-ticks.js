@@ -45,7 +45,6 @@ function fetchHistoricalTicks(options = {}) {
     let socket;
     let settled = false;
     let requestId = 1;
-    let currentRequestCount = 0;
     let cursor = "latest";
     const byTimestamp = new Map();
     let requestTimer = null;
@@ -69,7 +68,6 @@ function fetchHistoricalTicks(options = {}) {
       }
 
       const count = Math.min(1000, maxTicks - byTimestamp.size);
-      currentRequestCount = count;
       const currentId = requestId++;
       const request = {
         ticks_history: symbol,
@@ -140,8 +138,10 @@ function fetchHistoricalTicks(options = {}) {
           finish(new Error("Historical response contained an invalid tick."));
           return;
         }
-        byTimestamp.set(seconds * 1000, {
-          timestamp: seconds * 1000,
+        const timestamp = seconds * 1000;
+        if (startAfterMs !== null && timestamp <= startAfterMs) continue;
+        byTimestamp.set(timestamp, {
+          timestamp,
           price
         });
       }
@@ -157,10 +157,10 @@ function fetchHistoricalTicks(options = {}) {
         return;
       }
 
-      // A short page means the requested interval has been exhausted.
-      // The API may cap each response, so full pages are paginated backwards
-      // while preserving the same lower start boundary.
-      if (cursor === previousCursor || prices.length < currentRequestCount || prices.length < 2) {
+      // Continue through short pages too: the API may return fewer ticks than
+      // requested while older pages still exist. Stop only when no progress is
+      // possible or a single-tick page makes further pagination unsafe.
+      if (cursor === previousCursor || prices.length < 2) {
         finish(null, Array.from(byTimestamp.values())
           .sort((a, b) => a.timestamp - b.timestamp));
         return;

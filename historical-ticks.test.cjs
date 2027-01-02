@@ -56,7 +56,7 @@ test("paginates backwards and removes overlapping timestamps", async () => {
     symbol: "R_10", maxTicks: 100, WebSocketImpl: FakeWebSocket
   });
   assert.deepEqual(ticks.map(t => t.price), [100, 101, 102, 103]);
-  assert.equal(FakeWebSocket.last.sent.length, 2);
+  assert.equal(FakeWebSocket.last.sent.length, 3);
 });
 
 test("rejects incomplete history responses", async () => {

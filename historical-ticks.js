@@ -45,6 +45,7 @@ function fetchHistoricalTicks(options = {}) {
     let socket;
     let settled = false;
     let requestId = 1;
+    let currentRequestCount = 0;
     let cursor = "latest";
     const byTimestamp = new Map();
     let requestTimer = null;
@@ -68,6 +69,7 @@ function fetchHistoricalTicks(options = {}) {
       }
 
       const count = Math.min(1000, maxTicks - byTimestamp.size);
+      currentRequestCount = count;
       const currentId = requestId++;
       const request = {
         ticks_history: symbol,
@@ -158,8 +160,7 @@ function fetchHistoricalTicks(options = {}) {
       // A short page means the requested interval has been exhausted.
       // The API may cap each response, so full pages are paginated backwards
       // while preserving the same lower start boundary.
-      const requestedCount = Math.min(1000, maxTicks - (byTimestamp.size - prices.length));
-      if (cursor === previousCursor || prices.length < requestedCount || prices.length < 2) {
+      if (cursor === previousCursor || prices.length < currentRequestCount || prices.length < 2) {
         finish(null, Array.from(byTimestamp.values())
           .sort((a, b) => a.timestamp - b.timestamp));
         return;

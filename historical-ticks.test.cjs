@@ -46,7 +46,8 @@ test("fetches and sorts a historical batch from the public API", async () => {
 test("paginates backwards and removes overlapping timestamps", async () => {
   FakeWebSocket.batches = [
     { times: [1800000002, 1800000003], prices: [102, 103] },
-    { times: [1800000000, 1800000001, 1800000002], prices: [100, 101, 102] }
+    { times: [1800000000, 1800000001, 1800000002], prices: [100, 101, 102] },
+    { times: [], prices: [] }
   ];
   const ticks = await fetchHistoricalTicks({
     symbol: "R_10", maxTicks: 100, WebSocketImpl: FakeWebSocket

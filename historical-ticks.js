@@ -103,8 +103,14 @@ function fetchHistoricalTicks(options = {}) {
       const prices = message.history.prices;
       const times = message.history.times;
       if (!Array.isArray(prices) || !Array.isArray(times) ||
-          prices.length !== times.length || prices.length === 0) {
+          prices.length !== times.length) {
         finish(new Error("Historical response contained incomplete tick data."));
+        return;
+      }
+      // An empty history page means the public API has no older ticks to return.
+      if (prices.length === 0) {
+        finish(null, Array.from(byTimestamp.values())
+          .sort((a, b) => a.timestamp - b.timestamp));
         return;
       }
 

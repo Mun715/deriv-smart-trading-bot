@@ -68,6 +68,15 @@
       <h3>Out-of-sample test</h3>
       <div id="testMetrics" class="metrics"></div>
       <p id="splitInfo" class="muted"></p>
+      <h3>Strategy comparison (same chronological split)</h3>
+      <p class="muted">The stricter-efficiency candidate is a recorded research hypothesis, not an optimised or recommended setting. The no-trade row is a zero-exposure control.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Candidate</th><th>Training trades</th><th>Training net R</th><th>Test trades</th><th>Test net R</th><th>Test max drawdown</th></tr></thead>
+          <tbody id="comparisonRows"></tbody>
+        </table>
+      </div>
+      <p id="comparisonWarning" class="muted"></p>
       <h3>Training trade history</h3>
       <div class="scroll">
         <table>

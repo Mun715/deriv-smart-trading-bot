@@ -106,3 +106,31 @@ test("fetches ticks strictly after a requested UTC timestamp", async () => {
   assert.equal(FakeWebSocket.last.sent[0].end, "latest");
   assert.equal(ticks.every(tick => tick.timestamp > cutoff), true);
 });
+
+
+test("paginates forward-window retrieval backwards to collect the earliest requested ticks after the cutoff", async () => {
+  const cutoffSeconds = 1800000000;
+  const firstTimes = Array.from({ length: 1000 }, (_, i) => cutoffSeconds + 1001 + i);
+  const secondTimes = Array.from({ length: 500 }, (_, i) => cutoffSeconds + 501 + i);
+  FakeWebSocket.batches = [
+    { times: firstTimes, prices: firstTimes.map(value => value / 100), },
+    { times: secondTimes, prices: secondTimes.map(value => value / 100), }
+  ];
+  const ticks = await fetchHistoricalTicks({
+    symbol: "R_10",
+    maxTicks: 1500,
+    startAfter: cutoffSeconds * 1000,
+    WebSocketImpl: FakeWebSocket
+  });
+  assert.equal(ticks.length, 1500);
+  assert.equal(ticks[0].timestamp, (cutoffSeconds + 501) * 1000);
+  assert.equal(ticks.at(-1).timestamp, (cutoffSeconds + 2000) * 1000);
+  assert.equal(ticks.every(tick => tick.timestamp > cutoffSeconds * 1000), true);
+  assert.equal(FakeWebSocket.last.sent.length, 2);
+  assert.equal(FakeWebSocket.last.sent[0].count, 1000);
+  assert.equal(FakeWebSocket.last.sent[0].start, cutoffSeconds + 1);
+  assert.equal(FakeWebSocket.last.sent[0].end, "latest");
+  assert.equal(FakeWebSocket.last.sent[1].count, 500);
+  assert.equal(FakeWebSocket.last.sent[1].start, cutoffSeconds + 1);
+  assert.equal(FakeWebSocket.last.sent[1].end, String(cutoffSeconds + 1000));
+});

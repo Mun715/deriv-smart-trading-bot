@@ -130,6 +130,7 @@ function fetchHistoricalTicks(options = {}) {
         return;
       }
 
+      const previousSize = byTimestamp.size;
       for (let i = 0; i < prices.length; i++) {
         const seconds = Number(times[i]);
         const price = Number(prices[i]);
@@ -177,7 +178,7 @@ function fetchHistoricalTicks(options = {}) {
       // Continue through short pages too: the API may return fewer ticks than
       // requested while older pages still exist. Stop only when no progress is
       // possible; the cursor always moves strictly backwards. 
-      if (cursor === previousCursor) {
+      if (cursor === previousCursor || byTimestamp.size === previousSize) {
         finish(null, Array.from(byTimestamp.values())
           .sort((a, b) => a.timestamp - b.timestamp));
         return;
